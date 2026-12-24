@@ -315,6 +315,23 @@
     @media (max-width: 680px), (pointer: coarse) {
       [data-bk-actions] { column-gap: 8px; }
     }
+    @media (max-width: 380px) {
+      header .brand-name {
+        display: block;
+        white-space: normal;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+        line-height: 1.2;
+      }
+      header .brand-name > #brandName {
+        display: inline-block;
+        max-width: 100%;
+        vertical-align: middle;
+        white-space: normal;
+        overflow: visible;
+      }
+    }
   </style>
 </head>
 <body>
@@ -502,7 +519,7 @@
     'use strict';
 
     const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Developer Toolbox","nameJa":"Developer Toolbox","slug":"httpapps-developer-toolbox","version":"1.1.5","description":"A local-first developer toolbox for Base64, JSON, JWT, cron, regex, timestamps, hashes, and other small utilities.","descriptionJa":"Base64、JSON、JWT、cron、正規表現、UNIX timestamp、Hashなどを1つにまとめたローカル処理の開発者ツールボックスです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-developer-toolbox"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
-    const BUILD_MANIFEST = {"schemaVersion":1,"builder":"single-html-app-template/1.0","generatedAtUtc":"2026-12-24T22:16:25.6400513Z","app":{"name":"Developer Toolbox","slug":"httpapps-developer-toolbox","version":"1.1.5"},"dependencies":[]};
+    const BUILD_MANIFEST = {"schemaVersion":1,"builder":"single-html-app-template/1.0","generatedAtUtc":"2026-12-24T23:32:40.8671060Z","app":{"name":"Developer Toolbox","slug":"httpapps-developer-toolbox","version":"1.1.5"},"dependencies":[]};
     const EMBEDDED_ASSET_BUNDLE_BASE64 = 'eyJzY2hlbWFWZXJzaW9uIjoxLCJkZXBlbmRlbmNpZXMiOnt9fQ==';
 
     function decodeBase64Bytes(base64) {
