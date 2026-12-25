@@ -23,6 +23,13 @@ test('initial version badge matches canonical release metadata before initializa
   const config = JSON.parse(fs.readFileSync(path.join(root, 'app.config.json'), 'utf8'));
   for (const file of ['src/index.template.html', 'dist/index.html', 'developer-toolbox.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.equal(html.match(/id="versionBadge">v([^<]+)</)[1], config.version, file);
+ {
+    const expected = /(?:^|[\\/])src[\\/]/.test(file) ? '<!--BK:VERSION-->' : config.version;
+    assert.doesNotMatch(html, /<[^>]*\b(?:class="version(?:-badge)?"|id="versionBadge")/);
+    const footer = html.match(/<footer\b[^>]*data-bk-footer[\s\S]*?<\/footer>/)[0];
+    const about = html.match(/<details [^>]*data-bk-about[^>]*>[\s\S]*?<dd[^>]*>([^<]*(?:<!--BK:VERSION-->)?[^<]*)<\/dd>/);
+    assert.ok(footer.includes('v' + expected));
+    assert.equal(about[1].replace(/^v/, ''), expected);
+  }
   }
 });

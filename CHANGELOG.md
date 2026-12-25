@@ -27,6 +27,9 @@
 
 ## Unreleased
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 - Hide the informational footer in the existing mobile tool-picker layout and move build details to the end of Help, preserving keyboard disclosure and native close routes.
 
 - Add ranked quick-open: nonempty sidebar and palette searches highlight the best unique match for immediate Enter; arrows select alternatives. Keep Favorites/categories when search is empty.

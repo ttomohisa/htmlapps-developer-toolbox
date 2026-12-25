@@ -1,3 +1,19 @@
+import {execFileSync} from 'node:child_process';
+function expandAboutSource() {
+  const script = "$t=[IO.File]::ReadAllText((Join-Path $PWD 'src/index.template.html'));" +
+    "$s=& ./scripts/expand-app-info.ps1 -Template $t;" +
+    "[Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)))";
+  const bytes = execFileSync('pwsh', ['-NoProfile','-Command',script],
+    {cwd: new URL('../', import.meta.url), encoding:'utf8', maxBuffer: 12 * 1024 * 1024});
+  return Buffer.from(bytes, 'base64').toString('utf8');
+}
+
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-developer-toolbox)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd(?: id="builtAt")?>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
 import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
@@ -19,18 +35,22 @@ test('all generated variants retain the modal lock and source Help markup', () =
   const wrapper = read('dist/index.self-extract.html');
   const payload = wrapper.match(/<script id="self-extract-payload"[^>]*>([A-Za-z0-9+/=\r\n]+)<\/script>/)[1];
   const restored = gunzipSync(Buffer.from(payload, 'base64')).toString('utf8');
+  const stable = html => normalizeAboutBuild(html).replace(/\r/g,'');
+  const expanded = expandAboutSource();
   const help = html => html.match(/<dialog\b[^>]*id="helpDialog"[\s\S]*?<\/dialog>/)[0];
-  for (const html of [readable, root, restored]) { assertLock(html); assertMobileInformation(html); assert.equal(help(html), help(source)); }
-  assert.equal(root, readable); assert.equal(restored, readable);
+  for (const html of [readable, root, restored]) { assertLock(html); assertMobileInformation(html); assert.equal(stable(help(html)), stable(help(expanded))); }
+  assert.equal(stable(root), stable(readable)); assert.equal(restored, readable);
 });
 
 function assertMobileInformation(html) {
   const mobile = html.match(/@media \(max-width: 860px\) \{([\s\S]*?)@media \(max-width: 640px\)/)?.[1];
   assert.match(mobile || '', /footer\s*\{\s*display:\s*none;?\s*\}/);
   const help = html.match(/<dialog\b[^>]*id="helpDialog"[\s\S]*?<\/dialog>/)?.[0];
-  assert.match(help || '', /data-i18n="helpOffline"[\s\S]*<details class="build-details">[\s\S]*<\/details>\s*<!-- APP:HELP:END -->/);
+  assert.match(help || '', /data-i18n="helpOffline"[\s\S]*<!-- APP:HELP:END -->\s*<details class="build-details" data-bk-about>[\s\S]*data-bk-copy[\s\S]*<\/details>/);
   assert.doesNotMatch(html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '', /build-details/);
-  for (const id of ['buildVersion','builtAt','dependencyCount']) assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1);
+  for (const marker of ['data-version="', 'data-built="', 'id="dependencyCount"']) {
+    assert.equal(help.split(marker).length - 1, 1, marker);
+  }
   assert.match(mobile, /\.mobile-tools-button\s*\{\s*display:inline-flex/);
 }
 test('mobile information moves below Help without replacing the tool picker', () => assertMobileInformation(source));

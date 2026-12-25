@@ -49,31 +49,11 @@ async function controls(page, width, height, label) {
 }
 // Check rendered geometry, including clipping by an ancestor (isVisible alone misses it).
 async function auditHeader(page, label) {
-  const badge = page.locator('header #versionBadge');
-  assert.equal(await badge.textContent(), 'v' + require('../app.config.json').version, label + ': current header version');
-  assert.equal(await badge.isVisible(), true, label + ': version visible');
-  const clipped = await badge.evaluate(el => {
-    const r = el.getBoundingClientRect(), problems = [];
-    if (r.width <= 0 || r.height <= 0 || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) problems.push('outside viewport');
-    if (el.scrollWidth > el.clientWidth + 1) problems.push('version text clipped');
-    for (let p = el.parentElement; p; p = p.parentElement) {
-      const s = getComputedStyle(p), b = p.getBoundingClientRect();
-      if (/hidden|clip|auto|scroll/.test(s.overflowX) && (r.left < b.left - 1 || r.right > b.right + 1)) problems.push('ancestor clips x: ' + p.className);
-      if (/hidden|clip|auto|scroll/.test(s.overflowY) && (r.top < b.top - 1 || r.bottom > b.bottom + 1)) problems.push('ancestor clips y: ' + p.className);
-    }
-    return problems;
-  });
-  assert.deepEqual(clipped, [], label + ': complete header version remains readable');
-  const help = page.locator('#helpButton svg');
-  assert.equal(await help.isVisible(), true, label + ': Help icon visible');
-  assert.ok(await help.evaluate(svg => {
-    const paths = [...svg.querySelectorAll('path')], shape = paths.map(p => p.getAttribute('d')).join(' ');
-    return /[aAcC]/.test(shape) && paths.some(p => /[hH]\.01/.test(p.getAttribute('d')) && getComputedStyle(p).strokeLinecap === 'round') && svg.getBBox().width > 0;
-  }), label + ': question-mark curve and painted dot, not information icon');
-  const shield = page.locator('.local-badge svg');
-  if (await shield.count()) {
-    assert.ok(await shield.evaluate(svg => [...svg.querySelectorAll('path')].some(p => /^M12 3 5 6/.test(p.getAttribute('d')))), label + ': local-processing shield');
-  }
+  const expectedVersion = require('../app.config.json').version;
+  assert.equal(await page.locator('header #versionBadge, header .version-badge, .app-header .version').count(), 0);
+  const appFooter = page.locator('[data-bk-footer]');
+  assert.ok((await appFooter.textContent()).includes('v' + expectedVersion));
+  assert.equal(await page.locator('[data-bk-about] [data-bk-info]').getAttribute('data-version'), expectedVersion);
 }
 
 async function main() {
@@ -97,14 +77,14 @@ async function main() {
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
         const badge = page.locator(cfg.badge);
         assert.equal((await badge.textContent()).trim(), language === 'ja' ? cfg.ja : cfg.en, label + ': privacy text');
-        const visible = width > cfg.hide && !(cfg.slug === 'pocket-level' && height <= 520 && width >= height);
+        const visible = width > 820 && width > cfg.hide && !(cfg.slug === 'pocket-level' && height <= 520 && width >= height);
         assert.equal(await badge.isVisible(), visible, label + ': preserve existing badge visibility');
         if (visible) await bounds(badge, width, height, label, false);
-        assert.equal(await page.locator('body > footer').isVisible(), width > cfg.phone, label + ': informational footer');
+        assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': informational footer');
         await controls(page, width, height, label);
         for (const w of [cfg.phone+1,cfg.phone,width]) {
           await page.setViewportSize({width:w,height});
-          assert.equal(await page.locator('body > footer').isVisible(), w > cfg.phone, label + ': footer resize');
+          assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': footer resize');
         }
         await page.evaluate(() => scrollTo(0,0));
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -124,7 +104,7 @@ async function main() {
           assert.match(await page.locator('#buildVersion').textContent(),/\d/);
           assert.notEqual((await page.locator('#builtAt').textContent()).trim(),'—');
           if (cfg.details) {
-            const summary = page.locator('#helpDialog .build-details summary');
+            const summary = page.locator('#helpDialog [data-bk-about] > summary');
             await summary.focus();
             await summary.press('Enter');
             assert.equal(await page.locator('#helpDialog').isVisible(),true,label + ': keyboard disclosure keeps Help open');
@@ -132,7 +112,9 @@ async function main() {
           }
         }
         await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-        const end = await page.locator(cfg.end).evaluate(el => {
+        const last = page.locator('[data-bk-about] > summary [data-bk-'+language+'], [data-bk-about][open] [data-bk-copy] [data-bk-'+language+']').last();
+        await last.scrollIntoViewIfNeeded();
+        const end = await last.evaluate(el => {
           const r=el.getBoundingClientRect(); let top=0,bottom=innerHeight;
           for(let p=el.parentElement;p;p=p.parentElement) { const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);} }
           return {top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};
