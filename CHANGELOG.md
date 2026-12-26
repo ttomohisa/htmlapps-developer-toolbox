@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6 - 2026-12-26
+
+- Separate tool selection from favorites and restore keyboard focus after updating a favorite.
+
 ## 1.1.5 - 2026-10-27
 
 - Keep the header version badge visible at narrow widths by truncating only the app title.
