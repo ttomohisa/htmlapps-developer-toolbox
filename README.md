@@ -73,12 +73,16 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 ## Usage
 
-1. Paste a value into **Smart Input**, or choose a tool from the sidebar / mobile tool picker.
+1. Paste a value into **Smart Input** and select a suggestion, or choose a tool from the sidebar or the **Tools** button on a phone.
 2. Enter or paste the value you want to process.
 3. Lightweight tools update automatically; other tools provide an explicit action such as **Parse**, **Compare**, **Calculate**, or **Generate**.
 4. Copy the result, swap input and output when available, or use **Send to another tool** to continue processing the result elsewhere.
-5. Star frequently used tools to also show them in **Favorites**.
+5. Use the star next to the open tool or in the list to add or remove a favorite. The star works independently of the button that opens the tool.
 6. Move between tools freely. Input is kept only in memory for the current tab, so returning to a tool restores the in-progress value until the page is reloaded.
+
+### Smart Input
+
+For `1710000000` (seconds) or `1710000000000` (milliseconds), **UNIX Timestamp** comes before JSON. Selecting a suggestion opens the tool with your original input. For a text Data URI such as `data:text/plain,hello`, select **Data URI** to decode the text. **Inspect text** remains available for any nonblank value.
 
 ### Safe conversion behavior
 
@@ -208,7 +212,9 @@ Licensed under the [MIT License](LICENSE).
 
 ## Version and licensing
 
-In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection.
+
+**Copy version info** copies the app name, version, UTC build time, file variant (`readable` or `self-extract`) and the source revision when available. If clipboard access is blocked, the same text appears for manual copying. Your input and file paths are excluded.
 
 ## v1.1.6
 

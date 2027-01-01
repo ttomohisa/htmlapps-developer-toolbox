@@ -4,7 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const source = fs.readFileSync(process.env.APP_HTML || new URL('../src/index.template.html', import.meta.url), 'utf8');
-const names = ['debounce', 'normalizedResult', 'setupCopyButton', 'swapInputOutput', 'createConversionResult', 'textToHex', 'hexToText', 'decodeUnicodeEscapes', 'utf8ToBase64', 'base64ToUtf8', 'initHex', 'initUnicode', 'initDataUri', 'initEscape', 'initUrlCodec', 'safeJson', 'parseCsv', 'stringifyCsv', 'initCsv'];
+const translations = source.slice(source.indexOf('    const translations = {'), source.indexOf('    const icons = {'));
+const names = [
+  't', 'showInputError', 'parseJsonInput', 'decodeDataUri', 'initJson', 'parseDateInput', 'initDateDiff', 'initIso8601',
+  'escapeHtml', 'initCidr', 'ipv4ToInt', 'intToIpv4', 'initColor', 'parseHexColor', 'parseRgbString', 'rgbToHex', 'rgbToHsl', 'hslToRgb',
+  'debounce', 'normalizedResult', 'setupCopyButton', 'swapInputOutput', 'createConversionResult', 'textToHex', 'hexToText', 'decodeUnicodeEscapes', 'utf8ToBase64', 'decodeBase64Bytes', 'base64ToUtf8', 'initHex', 'initUnicode', 'initDataUri', 'initEscape', 'initUrlCodec', 'safeJson', 'parseCsv', 'stringifyCsv', 'initCsv'];
 function extract(name) {
   const start = source.indexOf('    function ' + name + '(');
   if (start < 0) return '';
@@ -12,7 +16,7 @@ function extract(name) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 const action = kind => `[data-${kind}-target="dynamic"]`;
-function harness(init, values = {}) {
+function harness(init, values = {}, language = 'en') {
   const nodes = new Map(), copied = [], sent = [], deferred = new Map();
   let timerId = 0;
   function node(id) {
@@ -29,8 +33,8 @@ function harness(init, values = {}) {
     };
     nodes.set(id, n); return n;
   }
-  const context = { TextEncoder, TextDecoder, Uint8Array, atob, btoa, pendingSeed: null, $: node, t: s => s, showToast() {}, copyText: s => copied.push(s), openTransferPicker: getter => sent.push(getter()), setTimeout: fn => { deferred.set(++timerId, fn); return timerId; }, clearTimeout: id => deferred.delete(id) };
-  vm.createContext(context); vm.runInContext(names.map(extract).join('\n'), context); vm.runInContext(init + '()', context);
+  const context = { TextEncoder, TextDecoder, Uint8Array, atob, btoa, pendingSeed: null, $: node, language, showToast() {}, copyText: s => copied.push(s), openTransferPicker: getter => sent.push(getter()), setTimeout: fn => { deferred.set(++timerId, fn); return timerId; }, clearTimeout: id => deferred.delete(id) };
+  vm.createContext(context); vm.runInContext(translations + names.map(extract).join('\n'), context); vm.runInContext(init + '()', context);
   return { node, nodes, context, copied, sent, click: id => node(id).click(), flush() { while (deferred.size) { const [id, fn] = deferred.entries().next().value; deferred.delete(id); fn(); } } };
 }
 
@@ -202,3 +206,90 @@ test('CSV edits immediately invalidate the previous result until explicitly conv
   h.click(action('swap')); assert.equal(h.node('#csvInput').value, 'value\nnew');
   h.click('#csvToJson'); assert.deepEqual(JSON.parse(h.node('#csvOutput').textContent), [{ value: 'new' }]);
 });
+
+test('tool labels and actions use the selected language', () => {
+  const renderers = [
+    ['renderUnicode', 'エスケープを解除', 'Unescape'],
+    ['renderHex', 'テキストまたは16進数', 'Text or hex'],
+    ['renderHex', 'Hex → テキスト', 'Hex → Text'],
+    ['renderDataUri', 'MIMEタイプ', 'MIME type'],
+    ['renderYaml', 'JSONまたはYAML', 'JSON or YAML'],
+    ['renderCsv', 'CSVまたはJSON配列', 'CSV or JSON array'],
+    ['renderJsonDiff', '比較', 'Compare'],
+    ['renderJsonPath', '検索', 'Query'],
+    ['renderSortLines', '昇順に並べ替え', 'Sort A → Z'],
+    ['renderDeduplicate', '重複行を削除', 'Remove duplicates'],
+    ['renderEscape', 'JSON文字列をエスケープ', 'JSON string escape'],
+    ['renderIso8601', '正規化', 'Normalize'],
+    ['renderDateDiff', '開始日時', 'Start'],
+    ['renderDateDiff', '終了日時', 'End'],
+    ['renderHmac', '秘密鍵', 'Secret key'],
+    ['renderRandom', '文字種', 'Character sets'],
+    ['renderHttpStatus', 'ステータスコードまたは検索語', 'Code or search'],
+    ['renderCidr', '計算', 'Calculate'],
+    ['renderColor', '色', 'Color'],
+    ['renderColor', '変換', 'Convert'],
+    ['renderPxRem', '基準フォントサイズ', 'Base font size'],
+    ['renderCssTools', 'プレビュー', 'Preview']
+  ];
+  const context = vm.createContext({copyResultHeader: () => ''});
+  const render = [...new Set(renderers.map(([name]) => name))];
+  vm.runInContext(translations + extract('t') + render.map(extract).join('\n'), context);
+  for (const [name, ja, en] of renderers) {
+    for (const [language, label] of [['ja', ja], ['en', en]]) {
+      context.language = language;
+      assert.ok(context[name]().includes('>' + label + '<'), name + ' should show ' + label);
+    }
+  }
+});
+
+for (const language of ['ja', 'en']) {
+  const ja = language === 'ja';
+  test(language + ' JSON errors never include a raw parser message or input excerpt', () => {
+    const h = harness('initJson', {}, language);
+    for (const value of ['{', 'invalid_private_string', '{"x":}']) {
+      h.node('#jsonInput').value = value;
+      h.click('#jsonValidate');
+      const status = h.node('#jsonStatus');
+      assert.equal(status.className, 'status-line error');
+      assert.match(status.textContent, ja ? /^JSONの形式が正しくありません/ : /^Invalid JSON/);
+      assert.doesNotMatch(status.textContent, /Expected property name|Unexpected token|invalid_private_string/);
+      assert.equal(h.node('#jsonOutput').textContent, '');
+    }
+  });
+
+  test(language + ' date and color values stay unchanged, including zero duration', () => {
+    const h = harness('initDateDiff', {'#dateDiffStart':'2026-01-01T00:00:00Z', '#dateDiffEnd':'2026-01-02T00:00:00Z'}, language);
+    const out = h.node('#dateDiffOutput');
+    assert.match(out.innerHTML, ja ? />ミリ秒</ : />Milliseconds</);
+    assert.match(out.innerHTML, />86400000</);
+    assert.match(out.innerHTML, />24\.000</);
+    h.node('#dateDiffEnd').value = h.node('#dateDiffStart').value;
+    h.click('#dateDiffRun');
+    assert.match(h.node('#dateDiffStatus').textContent, ja ? /同じ/ : /the same/);
+    assert.match(out.innerHTML, />0\.000</);
+    const color = harness('initColor', {'#colorInput':'#16624f'}, language);
+    assert.equal(color.node('#colorHex').textContent, '#16624F');
+    assert.equal(color.node('#colorRgb').textContent, 'rgb(22, 98, 79)');
+    assert.equal(color.node('#colorHsl').textContent, 'hsl(165, 63%, 24%)');
+    color.node('#colorInput').value = 'nope';
+    color.click('#colorRun');
+    assert.equal(color.node('#colorPreview').style.background, '');
+    for (const field of ['#colorHex', '#colorRgb', '#colorHsl']) assert.equal(color.node(field).textContent, '—');
+  });
+
+  test(language + ' invalid date, network and color input produces localized errors', () => {
+    for (const [init, input, value, status, jp, en] of [
+      ['initIso8601', '#isoInput', 'not-a-date', '#isoStatus', /日時/, /date/],
+      ['initDateDiff', '#dateDiffStart', 'bad', '#dateDiffStatus', /開始日時/, /two valid dates/],
+      ['initCidr', '#cidrInput', 'bad', '#cidrStatus', /プレフィックス長/, /IPv4\/prefix/],
+      ['initCidr', '#cidrInput', '256.0.0.0/24', '#cidrStatus', /IPv4アドレス/, /IPv4 address/],
+      ['initCidr', '#cidrInput', '192.168.1.1/33', '#cidrStatus', /0〜32/, /0 and 32/],
+      ['initColor', '#colorInput', 'nope', '#colorStatus', /色を入力/, /Enter a HEX/]
+    ]) {
+      const h = harness(init, {[input]:value}, language);
+      assert.equal(h.node(status).className, 'status-line error');
+      assert.match(h.node(status).textContent, ja ? jp : en);
+    }
+  });
+}

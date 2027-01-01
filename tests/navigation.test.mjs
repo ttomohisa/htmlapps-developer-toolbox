@@ -12,10 +12,13 @@ function extract(name) {
   const ends = ['\n    function ', '\n    const ', '\n    let ', "\n    $('#"].map(marker => source.indexOf(marker, start + 1)).filter(end => end >= 0);
   return source.slice(start, Math.min(...ends));
 }
+const translations = source.slice(source.indexOf('    const translations = {'), source.indexOf('    const icons = {'));
 const toolDefinitions = source.slice(source.indexOf('    const tools = ['), source.indexOf('\n    function toolDescription'));
 const aliasDefinitions = source.slice(source.indexOf('    const toolAliases = {'), source.indexOf('\n    function toolAliasText'));
 const seedDefinitions = source.split('\n').find(line => line.startsWith('    const seedSelectors='));
-const names = ['toolDescription', 'toolAliasText', 'toolSearchScore', 'toolSearchMatch', 'starSvg', 'toolRow', 'renderToolList', 'refreshToolBrowsers', 'toggleFavorite', 'updateWorkspaceFavorite', 'captureWorkspaceState', 'saveCurrentToolState', 'restoreWorkspaceState', 'applyPendingSeed', 'renderCurrentTool', 'resetPickerMode', 'openToolPicker', 'openTransferPicker', 'setKeyboardSelection', 'handleSearchKeydown', 'openTool', 'normalizedResult', 'applyLanguage', 'readStorage', 'writeStorage', 'readJson'];
+const names = [
+  't', 'favoriteLabel', 'decodeJwtPart', 'decodeBase64Bytes', 'base64ToUtf8', 'isLikelyBase64', 'parseDateInput', 'decodeDataUri', 'isLikelyDataUri', 'detectSmartInput',
+  'toolDescription', 'toolAliasText', 'toolSearchScore', 'toolSearchMatch', 'starSvg', 'toolRow', 'renderToolList', 'refreshToolBrowsers', 'toggleFavorite', 'updateWorkspaceFavorite', 'captureWorkspaceState', 'saveCurrentToolState', 'restoreWorkspaceState', 'applyPendingSeed', 'renderCurrentTool', 'resetPickerMode', 'openToolPicker', 'openTransferPicker', 'setKeyboardSelection', 'handleSearchKeydown', 'openTool', 'normalizedResult', 'applyLanguage', 'readStorage', 'writeStorage', 'readJson'];
 function harness({ favorites = [], language = 'en' } = {}) {
   const nodes = new Map(), pushes = [], writes = [], storage = new Map(), windowEvents = {}, documentEvents = {}, opens = [];
   let fields = [], rowSequence = 0;
@@ -47,7 +50,7 @@ function harness({ favorites = [], language = 'en' } = {}) {
   const context = {
     favorites, language, currentToolId: 'base64', pendingSeed: null, pickerMode: 'open', transferGetter: null,
     toolSessionState: new Map(), keyboardSelection: new Map([['toolList', -1], ['pickerList', -1]]),
-    icons: new Proxy({}, { get: () => '' }), t: key => key, escapeHtml: text => String(text),
+    icons: new Proxy({}, { get: () => '' }), URL, TextDecoder, atob, escapeHtml: text => String(text),
     APP_CONFIG: { name: 'Developer Toolbox', slug: 'httpapps-developer-toolbox' }, storageKeys: { language: 'httpapps-developer-toolbox:language', favorites: 'httpapps-developer-toolbox:favorites' },
     $: node, $$: selector => selector.startsWith('#workspaceBody') ? fields : [],
     document: { documentElement: {}, getElementById: id => fields.find(field => field.id === id), addEventListener: (type, fn) => { documentEvents[type] = fn; } },
@@ -58,7 +61,7 @@ function harness({ favorites = [], language = 'en' } = {}) {
   };
   for (const match of toolDefinitions.matchAll(/id:'([^']+)'[^\n]+render:(\w+)/g)) context[match[2]] = () => match[1];
   vm.createContext(context);
-  vm.runInContext(toolDefinitions + '\n' + aliasDefinitions + '\n' + seedDefinitions + '\n' + names.map(extract).join('\n') + '\nthis.seedSelectorsForTest=seedSelectors;', context);
+  vm.runInContext(translations + toolDefinitions + '\n' + aliasDefinitions + '\n' + seedDefinitions + '\n' + names.map(extract).join('\n') + '\nthis.seedSelectorsForTest=seedSelectors;', context);
   for (const marker of ["$('#toolSearch').addEventListener('input'", "$('#toolSearch').addEventListener('keydown'", "document.addEventListener('keydown'", "window.addEventListener('hashchange'"]) {
     vm.runInContext(source.split('\n').find(line => line.trim().startsWith(marker)), context);
   }
@@ -194,8 +197,6 @@ for (const flag of [{ isComposing: true }, { keyCode: 229 }]) for (const modifie
 for (const lang of ['ja', 'en']) {
   test(`${lang} header uses localized EN/JA destination controls and accurate privacy/help labels`, () => {
     const h = harness({ language: lang });
-    const translations = source.slice(source.indexOf('    const translations = {'), source.indexOf('    const icons = {'));
-    h.run(translations + '\n' + extract('t'));
     const privacy = h.node('#privacyForTest'), helpTitle = h.node('#helpTitleForTest');
     privacy.dataset.i18n = 'localOnly'; helpTitle.dataset.i18n = 'helpTitle';
     const originalQuery = h.context.$$;
@@ -215,3 +216,72 @@ for (const lang of ['ja', 'en']) {
     assert.deepEqual(h.writes, []);
   });
 }
+
+test('Smart Input prioritizes seconds and milliseconds without dropping the other tools', () => {
+  const h = harness();
+  for (const [value, expected] of [
+    ['1710000000', ['timestamp', 'json', 'text']],
+    ['1710000000000', ['timestamp', 'json', 'text']],
+    ['  1710000000\n', ['timestamp', 'json', 'text']],
+    ['17100000000', ['json', 'text']],
+    ['"1710000000"', ['json', 'text']],
+    ['{"a":1}', ['json', 'text']],
+    ['https://example.com/path', ['url-parser', 'text']],
+    ['eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.xyz', ['jwt', 'text']],
+    ['aGVsbG8=', ['base64', 'text']],
+    ['plain text', ['text']],
+    ['  ', []], ['', []]
+  ]) {
+    assert.deepEqual(Array.from(h.context.detectSmartInput(value), item => item.id), expected, value);
+  }
+});
+
+test('Smart Input offers decodable Data URIs and keeps malformed input as text', () => {
+  const h = harness();
+  const ids = value => Array.from(h.context.detectSmartInput(value), item => item.id);
+  for (const value of [
+    'data:text/plain,hello', 'data:,hello%20world', 'data:;charset=UTF-8,%E7%8C%AB',
+    'DATA:text/plain;charset=UTF-8;BASE64,aGVsbG8=', 'data:;base64,aGk=', 'data:application/json,%7B%7D'
+  ]) assert.deepEqual(ids(value), ['data-uri', 'text'], value);
+  for (const value of [
+    'data:', 'data:text/plain', 'data:broken,hello', 'data:text/plain;bad,hello', 'data:text/plain,%Q0',
+    'data:text/plain;base64,%%%%', 'data:;base64,/w==', 'data:,%FF'
+  ]) assert.deepEqual(ids(value), ['text'], value);
+  assert.deepEqual(h.writes, []);
+});
+
+test('list and workspace stars name the tool and action in the selected language', () => {
+  const h = harness({language:'ja'});
+  const star = h.node('#workspaceFavorite');
+  assert.equal(star['aria-label'], 'Base64をお気に入りに追加');
+  assert.equal(star['aria-pressed'], 'false');
+  for (const list of ['#toolList', '#pickerList']) {
+    assert.match(h.node(list).innerHTML, /aria-label="JSONをお気に入りに追加"/);
+    assert.match(h.node(list).innerHTML, /aria-label="Base64をお気に入りに追加"/);
+  }
+  h.run("toggleFavorite('base64')");
+  assert.equal(star['aria-label'], 'Base64をお気に入りから削除');
+  assert.equal(star['aria-pressed'], 'true');
+  h.context.language = 'en';
+  h.run('applyLanguage()');
+  assert.equal(star['aria-label'], 'Remove Base64 from favorites');
+  assert.match(h.node('#toolList').innerHTML, /aria-label="Remove Base64 from favorites"/);
+  assert.match(h.node('#pickerList').innerHTML, /aria-label="Add JSON to favorites"/);
+  h.run("openTool('json')");
+  assert.equal(star['aria-label'], 'Add JSON to favorites');
+  assert.equal(star['aria-pressed'], 'false');
+});
+
+test('initial Help matches the Japanese translation and all keys exist in both languages', () => {
+  const h = harness({language:'ja'});
+  assert.deepEqual(h.run('Object.keys(translations.ja).sort()'), h.run('Object.keys(translations.en).sort()'));
+  const help = source.match(/<!-- APP:HELP:BEGIN -->([\s\S]*?)<!-- APP:HELP:END -->/)[1];
+  const entries = [...help.matchAll(/data-i18n="(help\w+)">([^<]*)</g)];
+  assert.ok(entries.some(([, key]) => key === 'helpConversions'));
+  for (const [, key, text] of entries) assert.equal(text, h.context.t(key), key);
+});
+
+test('Smart Input opts out of browser form restoration on reload', () => {
+  const input = source.match(/<textarea [^>]*id="smartInput"[^>]*>/)[0];
+  assert.match(input, /autocomplete="off"/);
+});
