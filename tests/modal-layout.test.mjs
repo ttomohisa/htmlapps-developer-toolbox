@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 function expandAboutSource() {
   const script = "$t=[IO.File]::ReadAllText((Join-Path $PWD 'src/index.template.html'));" +
-    "$s=& ./scripts/expand-app-info.ps1 -Template $t;" +
+    "$s=& ./scripts/expand-app-info.ps1 -Template $t -Variant 'readable';" +
     "[Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)))";
   const bytes = execFileSync('pwsh', ['-NoProfile','-Command',script],
     {cwd: new URL('../', import.meta.url), encoding:'utf8', maxBuffer: 12 * 1024 * 1024});
@@ -44,7 +44,7 @@ test('all generated variants retain the modal lock and source Help markup', () =
 
 function assertMobileInformation(html) {
   const mobile = html.match(/@media \(max-width: 860px\) \{([\s\S]*?)@media \(max-width: 640px\)/)?.[1];
-  assert.match(mobile || '', /footer\s*\{\s*display:\s*none;?\s*\}/);
+  assert.match(html, /@media\s*\(max-width:\s*820px\)\s*\{\s*\[data-bk-footer\]\s*\{\s*display:\s*none/);
   const help = html.match(/<dialog\b[^>]*id="helpDialog"[\s\S]*?<\/dialog>/)?.[0];
   assert.match(help || '', /data-i18n="helpOffline"[\s\S]*<!-- APP:HELP:END -->\s*<details class="build-details" data-bk-about>[\s\S]*data-bk-copy[\s\S]*<\/details>/);
   assert.doesNotMatch(html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '', /build-details/);

@@ -4,7 +4,7 @@
 
 - **Name:** Developer Toolbox
 - **Repository:** `ttomohisa/htmlapps-developer-toolbox`
-- **Version:** 1.1.5
+- **Version:** 1.1.6
 - **Purpose:** Put the small developer conversions people repeatedly search for on the web into one local-first single HTML app.
 - **Primary users:** Web developers, application developers, operators, and anyone who frequently inspects encoded or structured text.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -75,8 +75,10 @@ Developer Toolbox groups these tasks into one offline-capable toolbox. In a sess
 
 ## 5. Smart Input
 
-- Must never persist entered Smart Input text.
-- Detect likely JWT, JSON, URL, 10/13-digit UNIX timestamp, and readable Base64.
+- Never persist Smart Input text. Disable browser form restoration for this field on reload.
+- Detect likely JWT, JSON, URL, Data URI, 10/13-digit UNIX timestamp, and readable Base64.
+- Suggest UNIX Timestamp first for 10 digits (seconds) or 13 digits (milliseconds). Keep JSON as another choice when the number is valid JSON.
+- Suggest Data URI for a `data:` value with a comma, optional media type and parameters, and a text payload the tool can decode. Skip malformed metadata and invalid percent or Base64 encoding.
 - Always offer Text Inspector for non-empty text.
 - Selecting a suggestion opens the target tool and transfers the current value in memory.
 - Detection is rule-based and local; it does not use AI or remote APIs.
@@ -85,9 +87,10 @@ Developer Toolbox groups these tasks into one offline-capable toolbox. In a sess
 
 - Desktop: sticky searchable tool browser at the left of the selected workspace.
 - Smartphone: the tool browser is replaced by a modal tool picker to avoid a long list before the workspace.
-- `Ctrl+K` / `Cmd+K` focuses tool search; on narrow screens it opens the picker first.
+- `Ctrl+K` / `Cmd+K` opens the tool picker and focuses search.
 - `#base64`, `#jwt`, `#regex`, etc. are supported as direct links.
 - Favorite tool IDs are stored in localStorage.
+- Each star, including the one in the workspace, identifies the tool and the add/remove action in the selected language. Its `aria-pressed` state tracks membership across all views.
 - Tool input, output, Smart Input values, JWTs, URLs, regex text, hash text, and file contents are not stored in localStorage.
 
 ## 7. Privacy and security
@@ -105,7 +108,7 @@ Developer Toolbox groups these tasks into one offline-capable toolbox. In a sess
 - The supplied 64×64 rounded green SVG in `assets/favicon.svg` is shared exactly by the header and embedded favicons in every generated release variant.
 
 - Light-only interface matching the Browser-Kitty single-HTML template.
-- Japanese and English in the same HTML.
+- Japanese and English in the same HTML. Localize controls, result headings, counts and errors in both languages. Keep technical names and converted data intact. Do not show raw JSON parser messages.
 - Compact upper-right EN / JA destination language control, with target-language accessible name and tooltip localized in the current language, beside Help.
 - The privacy badge reads `完全ローカル処理` / `Fully local processing`.
 - Keep the legacy `httpapps-developer-toolbox` storage slug so existing language and favorites remain available.
@@ -126,7 +129,8 @@ Developer Toolbox groups these tasks into one offline-capable toolbox. In a sess
 ## 10. Acceptance criteria
 
 - All 33 tools can be opened from the tool browser and by direct hash link.
-- Smart Input detects representative JSON, JWT, URL, Base64, and timestamp values.
+- Smart Input offers UNIX Timestamp first for `1710000000` and `1710000000000`, and Data URI first for `data:text/plain,hello`. Each choice transfers the input to the corresponding tool. JSON, JWT, URL and readable Base64 still work. Blank input shows no suggestions.
+- At 320px and 390px, keep the Tools / ツール label on one line and the current tool’s star usable without opening the picker or scrolling horizontally. Use the picker at 860px and below. Hide the footer and privacy badge at 820px and below.
 - Japanese/English switching does not reload the page and preserves current input fields in memory where browser security permits.
 - Favorites persist after reload; utility input does not.
 - `dist/index.html` contains no unresolved build placeholders or external runtime URLs.
@@ -155,16 +159,15 @@ Developer Toolbox groups these tasks into one offline-capable toolbox. In a sess
 - URL component/full mode survives tool navigation and language changes through the existing in-memory form state. Reload still resets work.
 - Default builds generate `developer-toolbox.html` as an exact byte-for-byte copy of `dist/index.html`. Custom `-OutputPath` builds do not rewrite that alias.
 
-- Hide only the informational footer at 820px and below. Keep the 860px tool-picker breakpoint. Retain the build details at the end of Help on all screen sizes, retaining their IDs and keyboard disclosure behavior.
-
 ## Offline application information
 
 - Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
 - Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
-- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Copy the public app name, version, build time and variant (`readable` or `self-extract`). Include the source revision only for a clean, known source tree. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
 
 ## v1.1.6 — Interaction requirements
 
-Separate tool selection from favorites and restore keyboard focus after updating a favorite.
+- The sidebar and picker use separate buttons for opening a tool and changing its favorite status. Activating a star does not open a tool or dismiss the picker.
+- After a keyboard toggle, focus stays on the same tool’s star in the same list, including search results. Removing a tool from Favorites returns focus to its category star.

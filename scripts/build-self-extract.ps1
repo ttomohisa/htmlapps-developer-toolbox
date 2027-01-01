@@ -203,6 +203,8 @@ $wrapper = @"
       document.open("text/html", "replace");
       document.write(html);
       document.close();
+      // Identify this loader without changing the byte-for-byte readable payload.
+      document.querySelector('[data-bk-info]')?.setAttribute('data-variant', 'self-extract');
     };
 
     unpack().catch(fail);

@@ -15,7 +15,21 @@ async function controls(page, width, height, label) {
   if (cfg.slug === 'developer-toolbox') {
     assert.equal(await page.locator('#mobileToolsButton').isVisible(), width <= cfg.phone, label + ': tool picker breakpoint');
     if (width <= cfg.phone) {
-      await page.locator('#mobileToolsButton').click();
+      const tools = page.locator('#mobileToolsButton');
+      await bounds(tools, width, height, label, false);
+      assert.ok(await tools.locator('span').evaluate(el =>
+        el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1 &&
+        el.scrollWidth <= el.clientWidth + 1), label + ': tool picker text fits on one line');
+      const star = page.locator('#workspaceFavorite');
+      await bounds(star, width, height, label, false);
+      assert.equal(await star.getAttribute('aria-pressed'), 'false');
+      await star.click();
+      assert.equal(await star.getAttribute('aria-pressed'), 'true');
+      assert.match(await star.getAttribute('aria-label'), /Base64/);
+      await star.press('Space');
+      assert.equal(await star.getAttribute('aria-pressed'), 'false');
+      assert.equal(await page.locator('#toolPickerDialog').isVisible(), false);
+      await tools.click();
       await page.locator('#pickerSearch').fill('base64');
       await page.locator('#pickerSearch').press('Enter');
       assert.equal(await page.locator('#toolPickerDialog').isVisible(), false);
@@ -46,6 +60,47 @@ async function controls(page, width, height, label) {
     await page.keyboard.press('Escape');
     if (width <= cfg.phone) await bounds(page.locator('.control-dock'), width, height, label);
   }
+}
+
+async function checkSmartInput(page) {
+  for (const [value, id, field] of [
+    ['1710000000', 'timestamp', '#timestampInput'],
+    ['1710000000000', 'timestamp', '#timestampInput'],
+    ['data:text/plain,hello', 'data-uri', '#dataUriInput']
+  ]) {
+    await page.locator('#smartInput').fill(value);
+    const first = page.locator('[data-smart-tool]').first();
+    assert.equal(await first.getAttribute('data-smart-tool'), id);
+    await first.click();
+    assert.equal(await page.locator(field).inputValue(), value);
+  }
+  assert.equal(await page.locator('#dataUriOutput').textContent(), 'hello');
+}
+
+async function checkVersionCopy(page, file) {
+  const info = page.locator('[data-bk-info]');
+  const {name, version, built, variant, revision} = await info.evaluate(el => ({...el.dataset}));
+  assert.equal(variant, file.endsWith('.self-extract.html') ? 'self-extract' : 'readable');
+  assert.match(revision, /^(?:[0-9a-f]{40})?$/);
+  const expected = [name, 'v' + version, built, variant, revision].filter(Boolean).join(' / ');
+  // Simulate both browser permission outcomes without writing to a real clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {
+      async writeText(text) {
+        if (this.denied) throw new DOMException('Denied', 'NotAllowedError');
+        this.written = text;
+      }
+    }});
+  });
+  const copy = info.locator('[data-bk-copy]');
+  await copy.click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.written), expected);
+  const manual = info.locator('[data-bk-select]');
+  assert.equal(await manual.isVisible(), false);
+  await page.evaluate(() => { navigator.clipboard.denied = true; });
+  await copy.click();
+  await manual.waitFor({state:'visible'});
+  assert.equal(await manual.inputValue(), expected);
 }
 // Check rendered geometry, including clipping by an ancestor (isVisible alone misses it).
 async function auditHeader(page, label) {
@@ -82,9 +137,10 @@ async function main() {
         if (visible) await bounds(badge, width, height, label, false);
         assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': informational footer');
         await controls(page, width, height, label);
-        for (const w of [cfg.phone+1,cfg.phone,width]) {
+        for (const w of [cfg.phone+1,cfg.phone,840,821,820,width]) {
           await page.setViewportSize({width:w,height});
           assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': footer resize');
+          if (cfg.slug === 'developer-toolbox') assert.equal(await page.locator('#mobileToolsButton').isVisible(), w <= cfg.phone, label + ': picker resize');
         }
         await page.evaluate(() => scrollTo(0,0));
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -109,6 +165,7 @@ async function main() {
             await summary.press('Enter');
             assert.equal(await page.locator('#helpDialog').isVisible(),true,label + ': keyboard disclosure keeps Help open');
             assert.equal(await page.locator('#helpDialog .build-details').getAttribute('open'),'');
+            if (cfg.slug === 'developer-toolbox' && (width === 320 || file !== 'dist/index.html')) await checkVersionCopy(page, file);
           }
         }
         await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
@@ -132,6 +189,7 @@ async function main() {
         assert.equal(await page.locator('#helpDialog').isVisible(),false,label + ': Escape');
         await page.locator('#helpButton').click();await page.locator(cfg.close).click();
         assert.equal(await page.locator('#helpDialog').isVisible(),false,label + ': close after reopen');
+        if (cfg.slug === 'developer-toolbox' && width === 320) await checkSmartInput(page);
         assert.deepEqual(errors,[],label + ': console errors');assert.deepEqual(requests,[],label + ': external runtime requests');
         console.log('PASS '+label);
       } catch(error) { await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{});throw new Error(label+': '+error.message,{cause:error}); }

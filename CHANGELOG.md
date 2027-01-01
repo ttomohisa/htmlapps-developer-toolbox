@@ -1,11 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Localize tool controls, results and validation errors in Japanese and English. Show a JSON error location when the browser provides it.
+- Keep the mobile Tools label on one line and make the current tool’s star available on phones. Each star names the tool and the action.
+- Suggest UNIX Timestamp before JSON for 10- and 13-digit numbers. Recognize text Data URIs and prevent Firefox from restoring Smart Input on reload.
+- Include the readable or self-extract variant in copied version information and the manual fallback.
+
 ## 1.1.6 - 2026-12-26
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Copy public build details and offer manual copying when clipboard access is denied.
 - Separate tool selection from favorites and restore keyboard focus after updating a favorite.
 
 ## 1.1.5 - 2026-10-27
 
+- Hide the informational footer in the existing mobile tool-picker layout and move build details to the end of Help, preserving keyboard disclosure and native close routes.
 - Keep the header version badge visible at narrow widths by truncating only the app title.
 - Remove redundant language-switching instructions from Japanese and English Help while retaining Smart Input guidance.
 
@@ -25,27 +35,17 @@
 
 ## 1.1.1 - 2026-10-07
 
-- Standardize EN / JA language targets, localized accessible names/tooltips, and the bilingual fully-local-processing badge.
-- Clear stale CSV conversion results on edits or failures and disable Copy, Send, and Swap until a valid result exists.
-- Correct canonical repository/demo links while preserving the legacy storage slug and saved favorites.
-
-## Unreleased
-
-- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
-
-- Hide the informational footer in the existing mobile tool-picker layout and move build details to the end of Help, preserving keyboard disclosure and native close routes.
-
-- Add ranked quick-open: nonempty sidebar and palette searches highlight the best unique match for immediate Enter; arrows select alternatives. Keep Favorites/categories when search is empty.
-- Ignore IME composition keys before tool navigation, selection, or Escape handling, including the legacy key-code 229 path and the global palette shortcut. Prevent the native Escape default when clearing the palette query.
-- Add navigation, transfer, draft/history/language, and storage regression coverage to source and generated-release checks.
-
 - Reject malformed Hex input and non-string JSON unescape values instead of silently changing their data.
 - Clear stale conversion output/actions on edits and errors, cancel pending live conversions before explicit actions, and preserve literal em-dash and leading UTF-8 BOM payloads.
 - Separate decoded Data URI payloads from MIME metadata and preserve MIME/encoding for round trips.
 - Preserve URL component/full mode within the tab across navigation and language changes.
 - Generate the tracked root download with the release build and verify byte parity; add source/release regression tests to repository checks.
-
+- Add ranked quick-open: nonempty sidebar and palette searches highlight the best unique match for immediate Enter; arrows select alternatives. Keep Favorites/categories when search is empty.
+- Ignore IME composition keys before tool navigation, selection, or Escape handling, including the legacy key-code 229 path and the global palette shortcut. Prevent the native Escape default when clearing the palette query.
+- Add navigation, transfer, draft/history/language, and storage regression coverage to source and generated-release checks.
+- Standardize EN / JA language targets, localized accessible names/tooltips, and the bilingual fully-local-processing badge.
+- Clear stale CSV conversion results on edits or failures and disable Copy, Send, and Swap until a valid result exists.
+- Correct canonical repository/demo links while preserving the legacy storage slug and saved favorites.
 
 ## 1.1.0 - 2026-08-20
 

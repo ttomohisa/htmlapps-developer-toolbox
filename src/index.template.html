@@ -112,14 +112,21 @@
     .text-button { padding:2px 0; border:0; background:transparent; color:var(--muted); font-size:11px; cursor:pointer; }
     .text-button:hover { color:var(--text); text-decoration:underline; }
     .workspace { min-width:0; overflow:hidden; }
-    .workspace-header { padding:16px 18px 14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
-    .workspace-title-row { display:flex; align-items:center; gap:9px; }
-    .workspace-tool-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--accent-soft); color:var(--accent); }
+    .workspace-header {
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      grid-template-areas:"icon title actions" "icon description actions";
+      align-items:center;
+      column-gap:9px;
+      padding:16px 18px 14px;
+      border-bottom:1px solid var(--line);
+    }
+    .workspace-tool-icon { grid-area:icon; display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--accent-soft); color:var(--accent); }
     .workspace-tool-icon svg { width:18px; height:18px; }
-    .workspace h2 { margin:0; font-size:18px; letter-spacing:-.02em; }
-    .workspace-description { margin:3px 0 0; color:var(--muted); font-size:12px; }
-    .workspace-actions { display:flex; align-items:center; gap:6px; }
-    .mobile-tools-button { display:none; min-height:36px; padding:7px 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface); font-size:12px; font-weight:720; cursor:pointer; }
+    .workspace h2 { grid-area:title; margin:0; font-size:18px; letter-spacing:-.02em; overflow-wrap:anywhere; }
+    .workspace-description { grid-area:description; margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .workspace-actions { grid-area:actions; display:flex; align-items:center; gap:6px; }
+    .mobile-tools-button { display:none; min-height:44px; padding:7px 9px; border:1px solid var(--line); border-radius:9px; background:var(--surface); font-size:12px; font-weight:720; white-space:nowrap; cursor:pointer; }
     .workspace-body { padding:18px; }
     .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
     .field-grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -145,7 +152,7 @@
     .segment { min-height:31px; padding:5px 10px; border:0; border-radius:7px; background:transparent; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; }
     .segment.active { background:var(--surface); color:var(--text); box-shadow:var(--shadow-sm); }
     .result-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:15px 0 6px; }
-    .result-head strong { font-size:11px; }
+    .result-head strong { flex:none; font-size:11px; }
     .result-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:2px 9px; }
     .copy-link { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:3px 5px; border:0; border-radius:7px; background:transparent; color:var(--accent); cursor:pointer; font-size:11px; font-weight:700; }
     .copy-link:hover { background:var(--accent-soft); }
@@ -222,11 +229,10 @@
     .build-item strong { display:block; margin-top:2px; overflow-wrap:anywhere; font-size:10px; }
     footer { width:min(1180px,100%); margin:0 auto; padding:0 clamp(14px,2.8vw,30px) 28px; color:var(--muted); font-size:12px; }
     @media (max-width: 860px) {
-      footer { display:none; }
       .app-layout { grid-template-columns:1fr; }
       .tool-browser { display:none; }
       .mobile-tools-button { display:inline-flex; align-items:center; gap:6px; }
-      .workspace-actions .star-button { display:none; }
+      .workspace-actions .star-button { width:44px; height:44px; }
     }
     @media (max-width: 640px) {
       .header-inner { gap:9px; }
@@ -241,10 +247,10 @@
       .smart-head { margin-bottom:8px; }
       .smart-note { display:none; }
       .smart-input { min-height:62px; font-size:12px; }
-      .workspace-header { padding:13px; align-items:center; }
+      .workspace-header { padding:10px 13px 13px; grid-template-areas:"icon title actions" "description description description"; column-gap:6px; }
       .workspace-tool-icon { width:31px; height:31px; }
       .workspace h2 { font-size:16px; }
-      .workspace-description { font-size:10px; }
+      .workspace-description { font-size:11px; }
       .workspace-body { padding:13px; }
       .field-grid,.field-grid.three { grid-template-columns:1fr; }
       .field.full { grid-column:auto; }
@@ -394,7 +400,7 @@
 </svg></div>
         <div class="brand-copy">
           <h1 class="brand-name"><span id="brandName">Developer Toolbox</span></h1>
-          <p class="brand-meta" id="brandMeta" data-i18n="brandMeta">Developer tools · local only · single HTML</p>
+          <p class="brand-meta" id="brandMeta" data-i18n="brandMeta">33個のツール · ローカル処理 · 単一HTML</p>
         </div>
       </div>
       <div class="header-actions" data-bk-actions>
@@ -429,7 +435,7 @@
       </div>
       <div class="smart-input-wrap">
         <label class="sr-only" for="smartInput" data-i18n="smartLabel">判定したい文字列</label>
-        <textarea class="smart-input" id="smartInput" spellcheck="false" data-i18n-placeholder="smartPlaceholder" placeholder="JSON、JWT、URL、Base64、UNIX timestamp などを貼り付け…"></textarea>
+        <textarea class="smart-input" id="smartInput" autocomplete="off" spellcheck="false" data-i18n-placeholder="smartPlaceholder" placeholder="JSON、JWT、URL、Base64、UNIX timestamp などを貼り付け…"></textarea>
         <button class="smart-clear" id="smartClear" type="button" data-i18n-aria-label="clearInput" aria-label="入力を消去">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
@@ -438,7 +444,7 @@
     </section>
 
     <div class="app-layout">
-      <aside class="panel tool-browser" aria-label="Tools">
+      <aside class="panel tool-browser" data-i18n-aria-label="tools" aria-label="ツール">
         <div class="tool-search-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <label class="sr-only" for="toolSearch" data-i18n="searchTools">ツールを検索</label>
@@ -454,19 +460,15 @@
 
       <section class="panel workspace" id="workspace" aria-live="polite">
         <div class="workspace-header">
-          <div class="workspace-title-row">
-            <span class="workspace-tool-icon" id="workspaceIcon" aria-hidden="true"></span>
-            <div>
-              <h2 id="workspaceTitle"></h2>
-              <p class="workspace-description" id="workspaceDescription"></p>
-            </div>
-          </div>
+          <span class="workspace-tool-icon" id="workspaceIcon" aria-hidden="true"></span>
+          <h2 id="workspaceTitle"></h2>
+          <p class="workspace-description" id="workspaceDescription"></p>
           <div class="workspace-actions">
-            <button class="mobile-tools-button" id="mobileToolsButton" type="button">
+            <button class="mobile-tools-button" id="mobileToolsButton" type="button" aria-haspopup="dialog" aria-controls="toolPickerDialog">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
               <span data-i18n="tools">ツール</span>
             </button>
-            <button class="star-button" id="workspaceFavorite" type="button" data-i18n-aria-label="favorite" aria-label="お気に入り">
+            <button class="star-button" id="workspaceFavorite" type="button" aria-label="Base64をお気に入りに追加" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
             </button>
           </div>
@@ -531,13 +533,13 @@
       <!-- APP:HELP:BEGIN -->
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
       <ol>
-        <li data-i18n="helpStep1">Smart Inputへ文字列を貼ると、形式を判定して使えそうなツールを候補表示します。</li>
+        <li data-i18n="helpStep1">Smart Inputに値を貼り付けると、形式に合うツールが候補に出ます。10桁（秒）や13桁（ミリ秒）の数字ではUNIX Timestampを最初に表示します。テキストのData URIも判定できます。</li>
         <li data-i18n="helpStep2">PCでは左の一覧、スマホでは「ツール」から切り替えます。Ctrl/⌘ + Kで検索パレットを開き、検索後はEnterで最上位の候補、↑↓で別の候補を選べます。IME変換中のキーでは開きません。</li>
-        <li data-i18n="helpStep3">検索が空のときは、★を付けたツールをお気に入りと元のカテゴリに表示します。検索中は一致度順に1回ずつ表示します。</li>
+        <li data-i18n="helpStep3">一覧や作業画面の★を押すと、お気に入りに登録できます。もう一度押すと解除できます。登録したツールは元のカテゴリにも残り、検索中は一致度順に1回ずつ表示されます。</li>
       </ol>
-      <p data-i18n="helpConversions">CSV・Hex・Unicode・URL・Data URI・Escapeでは、入力変更や変換エラー時に古い結果を消去します。Data URIのMIMEは別表示し、コピー・送信・入替には本文だけを使います。</p>
+      <p data-i18n="helpConversions">CSV・Hex・Unicode・URL・Data URI・Escapeでは、入力変更や変換エラー時に古い結果を消去します。Data URIのMIMEタイプは別に表示し、コピー・別ツールへの送信・入れ替えには本文だけを使います。Hexは2桁単位で入力してください。JSON文字列のエスケープ解除にはダブルクォートで囲んだ文字列が必要です。</p>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
-      <p data-i18n="helpPrivacyBody">入力・変換・解析はブラウザー内だけで行います。Smart Inputや各ツールへ入れた内容はlocalStorageへ保存しません。保存するのは言語とお気に入りのツールIDだけです。</p>
+      <p data-i18n="helpPrivacyBody">入力・変換・解析はブラウザー内だけで行います。Smart Inputや各ツールの入力は、再読み込みするかタブを閉じると消えます。保存するのは言語とお気に入りのツールIDだけです。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul>
         <li data-i18n="helpNoteJwt">JWTはHeader/Payloadのデコードのみです。署名の正当性は検証しません。</li>
@@ -545,7 +547,7 @@
         <li data-i18n="helpNoteRegex">正規表現はブラウザーのJavaScript RegExp仕様です。入力したパターンによっては処理に時間がかかる場合があります。</li>
         <li data-i18n="helpNoteHash">ファイルHashはファイル全体をブラウザーのメモリへ読み込んで計算します。非常に大きなファイルでは端末負荷が高くなります。</li>
       </ul>
-      <p class="dialog-note" data-i18n="helpOffline">実行時通信はCSPで遮断しています。通常版とgzip自己解凍版のどちらも単一HTMLとしてローカルで利用できます。</p>
+      <p class="dialog-note" data-i18n="helpOffline">実行時通信はCSPで遮断しています。通常版とgzip自己解凍版はどちらも単一HTMLで利用できます。「バージョン情報をコピー」には配布形式も含まれます。入力内容やファイル名は含みません。</p>
       <!-- APP:HELP:END -->
       <details class="build-details" data-bk-about>
         <summary>
@@ -608,35 +610,69 @@
 
     const translations = {
       ja: {
-        brandMeta:'Developer tools · ローカル処理 · 単一HTML', pageTitle:'開発中の「ちょっと変換」をここで。', pageIntro:'貼り付けた内容を判定して、Base64・JSON・JWT・日時などの適したツールへすぐ渡せます。', localOnly:'完全ローカル処理',
+        brandMeta:'{n}個のツール · ローカル処理 · 単一HTML', pageTitle:'開発中の「ちょっと変換」をここで。', pageIntro:'貼り付けた内容を判定して、Base64・JSON・JWT・日時などの適したツールへすぐ渡せます。', localOnly:'完全ローカル処理',
         smartTitle:'Smart Input', smartNote:'入力内容は保存しません', smartLabel:'判定したい文字列', smartPlaceholder:'JSON、JWT、URL、Base64、UNIX timestamp などを貼り付け…', smartEmpty:'形式を判定すると候補がここに出ます。', clearInput:'入力を消去',
-        searchTools:'ツールを検索', tools:'ツール', chooseTool:'ツールを選ぶ', favorite:'お気に入り', favorites:'お気に入り', allTools:'すべてのツール', resetPersonalization:'★をリセット', resetTitle:'お気に入りをリセット', resetMessage:'お気に入りをすべて解除します。入力内容は保存していないため影響しません。', resetAction:'リセット', resetDone:'お気に入りをリセットしました', cancel:'キャンセル', close:'閉じる', noTools:'一致するツールがありません', toolCount:'{n} tools',
-        copy:'コピー', copied:'コピーしました', copyFailed:'コピーできませんでした', sendToTool:'別ツールへ', sendResultTitle:'結果を別ツールへ', swap:'入れ替え', emptyResult:'送れる結果がありません', sessionOnly:'入力内容はこのタブを閉じるまでだけ保持します', input:'入力', output:'出力', result:'結果', encode:'エンコード', decode:'デコード', format:'整形', minify:'圧縮', sortKeys:'キーを並べ替え', validate:'検証', validJson:'有効なJSONです', invalidJson:'JSONエラー', clear:'クリア', generate:'生成', regenerate:'再生成', now:'現在時刻', parse:'解析', test:'テスト', replace:'置換', calculate:'計算', file:'ファイル', selectFile:'ファイルを選択', processing:'処理中…',
-        categoryEncode:'Encode', categoryData:'Data', categoryTime:'Time', categorySecurity:'Security', categoryText:'Text', categoryWeb:'Web', categoryGenerate:'Generate', categoryDeveloper:'Developer',
+        searchTools:'ツールを検索', tools:'ツール', chooseTool:'ツールを選ぶ', addFavorite:'{tool}をお気に入りに追加', removeFavorite:'{tool}をお気に入りから削除', favorites:'お気に入り', allTools:'すべてのツール', resetPersonalization:'★をリセット', resetTitle:'お気に入りをリセット', resetMessage:'お気に入りをすべて解除します。入力内容は保存していないため影響しません。', resetAction:'リセット', resetDone:'お気に入りをリセットしました', cancel:'キャンセル', close:'閉じる', noTools:'一致するツールがありません', toolCount:'{n}個のツール',
+        copy:'コピー', copied:'コピーしました', copyFailed:'コピーできませんでした', sendToTool:'別ツールへ', sendResultTitle:'結果を別ツールへ', swap:'入れ替え', emptyResult:'送れる結果がありません', sessionOnly:'入力内容はこのタブを閉じるまでだけ保持します', input:'入力', output:'出力', result:'結果', encode:'エンコード', decode:'デコード', format:'整形', minify:'圧縮', sortKeys:'キーを並べ替え', validate:'検証', validJson:'有効なJSONです', invalidJson:'JSONの形式が正しくありません。', clear:'クリア', generate:'生成', regenerate:'再生成', now:'現在時刻', parse:'解析', test:'テスト', replace:'置換', calculate:'計算', file:'ファイル', selectFile:'ファイルを選択', processing:'処理中…',
+        categoryEncode:'エンコード', categoryData:'データ', categoryTime:'日時', categorySecurity:'セキュリティ', categoryText:'テキスト', categoryWeb:'Web', categoryGenerate:'生成', categoryDeveloper:'開発',
         base64Title:'Base64', base64Desc:'UTF-8テキストをBase64へ変換', base64UrlSafe:'URL-safeで出力', base64Invalid:'Base64としてデコードできません',
         urlCodecTitle:'URL Encode / Decode', urlCodecDesc:'URIComponent形式を相互変換', componentMode:'URIComponent', fullUrlMode:'URI全体', invalidEncoding:'不正なエスケープを含んでいます',
         entityTitle:'HTML Entity', entityDesc:'HTML特殊文字を安全に変換',
         jsonTitle:'JSON', jsonDesc:'整形・圧縮・検証・キーソート', jsonInputHint:'JSON文字列', jsonOutputHint:'結果',
         timestampTitle:'UNIX Timestamp', timestampDesc:'秒・ミリ秒・日時を相互変換', timestampValue:'Timestamp / 日時', timestampHint:'10桁/13桁、ISO 8601、日時文字列', localTime:'ローカル', utcTime:'UTC', iso8601:'ISO 8601', unixSeconds:'UNIX 秒', unixMilliseconds:'UNIX ミリ秒', relative:'相対時間', invalidDate:'日時として解釈できません',
-        jwtTitle:'JWT Decoder', jwtDesc:'Header / Payloadと時刻claimを確認', jwtToken:'JWT', jwtWarning:'デコードのみです。署名が正しいことを意味しません。', jwtInvalid:'JWTとしてデコードできません', header:'Header', payload:'Payload', signature:'Signature', expired:'期限切れ', active:'有効期限内', notYetValid:'まだ有効期間前',
-        cronTitle:'Cron', cronDesc:'5フィールドcronと次回実行を確認', cronExpression:'Cron式', cronHint:'minute hour day month weekday', cronTimezone:'計算タイムゾーン', cronNext:'次回5回', cronInvalid:'Cron式を解析できません', cronEveryMinute:'毎分', cronEveryNMinutes:'{n}分ごと', cronDaily:'毎日 {time}', cronHourly:'毎時 {minute}分', cronGeneric:'5フィールドCron',
-        regexTitle:'Regex Tester', regexDesc:'マッチ・グループ・置換を確認', pattern:'パターン', flags:'Flags', testText:'テスト文字列', replacement:'置換文字列', matches:'マッチ', noMatches:'マッチなし', regexInvalid:'正規表現エラー', tooManyMatches:'表示は先頭1000件までです',
-        hashTitle:'Hash', hashDesc:'SHA-1 / SHA-2をブラウザーで計算', hashAlgorithm:'アルゴリズム', hashText:'テキスト', hashFileHint:'選択したファイルは外部へ送信されません', hashEmpty:'テキストを入力するかファイルを選択してください', hashUnavailable:'このコンテキストではWeb Crypto APIを利用できません', fileName:'ファイル名', fileSize:'サイズ',
+        jwtTitle:'JWT Decoder', jwtDesc:'Header / Payloadと時刻claimを確認', jwtToken:'JWT', jwtWarning:'デコードのみです。署名が正しいことを意味しません。', jwtInvalid:'JWTとしてデコードできません', header:'ヘッダー', payload:'ペイロード', signature:'署名', expired:'期限切れ', active:'有効期限内', notYetValid:'まだ有効期間前',
+        cronTitle:'Cron', cronDesc:'5フィールドcronと次回実行を確認', cronExpression:'Cron式', cronHint:'分 時 日 月 曜日', cronTimezone:'計算タイムゾーン', cronNext:'次回5回', cronInvalid:'Cron式を解析できません', cronEveryMinute:'毎分', cronEveryNMinutes:'{n}分ごと', cronDaily:'毎日 {time}', cronHourly:'毎時 {minute}分', cronGeneric:'5フィールドCron',
+        regexTitle:'Regex Tester', regexDesc:'マッチ・グループ・置換を確認', pattern:'パターン', flags:'フラグ', testText:'テスト文字列', replacement:'置換文字列', matches:'マッチ', noMatches:'マッチなし', regexInvalid:'正規表現のパターンとフラグを確認してください。', tooManyMatches:'表示は先頭1000件までです',
+        hashTitle:'Hash', hashDesc:'SHA-1 / SHA-2をブラウザーで計算', hashAlgorithm:'アルゴリズム', hashText:'テキスト', hashFileHint:'選択したファイルは外部へ送信されません', hashEmpty:'テキストを入力するかファイルを選択してください', hashUnavailable:'この環境ではWeb Crypto APIを利用できません。', fileName:'ファイル名', fileSize:'サイズ',
         uuidTitle:'UUID v4', uuidDesc:'crypto.randomUUIDで安全に生成', uuidCount:'生成数', uuidFallback:'暗号学的乱数から生成',
         randomTitle:'Random String', randomDesc:'文字種と長さを指定して生成', length:'長さ', uppercase:'A-Z', lowercase:'a-z', numbers:'0-9', symbols:'記号', randomInvalid:'1つ以上の文字種を選択してください',
-        urlParserTitle:'URL Parser', urlParserDesc:'URLを構成要素とQueryへ分解', urlValue:'URL', urlExample:'https://example.com:8080/path?a=1#section', protocol:'Protocol', hostname:'Hostname', port:'Port', pathname:'Pathname', hashFragment:'Hash', origin:'Origin', query:'Query parameters', invalidUrl:'URLとして解析できません',
+        urlParserTitle:'URL Parser', urlParserDesc:'URLを構成要素とQueryへ分解', urlValue:'URL', urlExample:'https://example.com:8080/path?a=1#section', protocol:'プロトコル', hostname:'ホスト名', port:'ポート', pathname:'パス', hashFragment:'フラグメント', origin:'オリジン', query:'クエリパラメーター', invalidUrl:'URLとして解析できません',
         numberTitle:'Number Base', numberDesc:'2 / 8 / 10 / 16進数を相互変換', sourceBase:'入力の基数', auto:'自動', decimal:'10進', hexadecimal:'16進', binary:'2進', octal:'8進', integerOnly:'整数を入力してください',
         caseTitle:'Case Converter', caseDesc:'camel / snake / kebab等へ一括変換', sourceText:'元の文字列', camelCase:'camelCase', pascalCase:'PascalCase', snakeCase:'snake_case', kebabCase:'kebab-case', constantCase:'CONSTANT_CASE', titleCase:'Title Case',
-        textTitle:'Text Inspector', textDesc:'文字数・UTF-8 byte・行数を確認', characters:'文字', utf8Bytes:'UTF-8 bytes', utf16Units:'UTF-16 units', words:'単語', lines:'行', trim:'前後空白を削除', dedupe:'重複行を削除', sortLines:'行をソート',
-        detectedJson:'JSONとして認識', detectedJwt:'JWTらしい形式', detectedUrl:'URLとして認識', detectedTimestamp:'Timestampらしい数値', detectedBase64:'Base64らしい形式', inspectText:'文字列を調べる',
-        helpConversions:'CSV・Hex・Unicode・URL・Data URI・Escapeでは、入力変更や変換エラー時に古い結果を消去します。Data URIのMIMEは別表示し、コピー・送信・入替には本文だけを使います。Hexは2桁単位、JSON unescapeはJSON文字列のみ対応します。', hexInvalid:'Hexは2桁単位の16進数、任意の0x接頭辞と空白・カンマ・コロン・ハイフン区切りで入力してください。', jsonStringOnly:'JSON文字列（ダブルクォートで囲まれた値）を入力してください。', dataUriInvalid:'有効なData URIを入力してください。', helpTitle:'使い方と注意事項', helpBasicsTitle:'基本操作', helpStep1:'Smart Inputへ文字列を貼ると、形式を判定して使えそうなツールを候補表示します。', helpStep2:'PCでは左の一覧、スマホでは「ツール」から切り替えます。Ctrl/⌘ + Kで検索パレットを開き、検索後はEnterで最上位の候補、↑↓で別の候補を選べます。IME変換中のキーでは開きません。', helpStep3:'検索が空のときは、★を付けたツールをお気に入りと元のカテゴリに表示します。検索中は一致度順に1回ずつ表示します。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'入力・変換・解析はブラウザー内だけで行います。各ツールの入力はこのタブを開いている間だけメモリに保持し、localStorageへは保存しません。永続保存するのは言語とお気に入りのツールIDだけです。', helpNotesTitle:'注意事項', helpNoteJwt:'JWTはHeader/Payloadのデコードのみです。署名の正当性は検証しません。', helpNoteCron:'Cronは一般的な5フィールド形式を対象にし、次回実行は端末のローカルタイムゾーンで計算します。実際のcron実装との差異に注意してください。', helpNoteRegex:'正規表現はブラウザーのJavaScript RegExp仕様です。入力したパターンによっては処理に時間がかかる場合があります。', helpNoteHash:'ファイルHashはファイル全体をブラウザーのメモリへ読み込んで計算します。非常に大きなファイルでは端末負荷が高くなります。', helpOffline:'実行時通信はCSPで遮断しています。通常版とgzip自己解凍版のどちらも単一HTMLとしてローカルで利用できます。',
+        textTitle:'Text Inspector', textDesc:'文字数・UTF-8 byte・行数を確認', characters:'文字', utf8Bytes:'UTF-8バイト数', utf16Units:'UTF-16コード単位数', words:'単語', lines:'行', trim:'前後空白を削除', dedupe:'重複行を削除', sortLines:'行をソート',
+        mode:'モード', convert:'変換', search:'検索', compare:'比較', preview:'プレビュー', color:'色', conversionFailed:'変換できませんでした。入力内容を確認してください。',
+        escapeText:'エスケープ', unescapeText:'エスケープを解除', unicodeInvalid:'有効なUnicodeエスケープを入力してください。',
+        hexInput:'テキストまたは16進数', textToHex:'テキスト → Hex', hexToText:'Hex → テキスト', invalidUtf8:'UTF-8のテキストとして読み取れません。',
+        mimeType:'MIMEタイプ', percentText:'テキストをパーセントエンコード', base64Payload:'本文をBase64でエンコード',
+        yamlInput:'JSONまたはYAML', toYaml:'YAMLに変換', yamlToJson:'JSONに変換', csvToJson:'JSONに変換', toCsv:'CSVに変換', csvInput:'CSVまたはJSON配列',
+        yamlNote:'YAMLの解析は、オブジェクト、配列、数値、真偽値、null、引用符で囲んだ文字列などの基本的な形式に対応しています。',
+        yamlMixed:'同じ階層に配列とオブジェクトを混在させることはできません。', yamlLine:'対応していないYAMLの行があります。',
+        csvEmpty:'CSVの行が見つかりません。', csvArray:'オブジェクトの配列をJSONで入力してください。',
+        invalidJsonAt:'JSONの形式が正しくありません（{line}行目、{column}列目）。', leftJson:'左のJSON', rightJson:'右のJSON', noDifferences:'差分はありません', changeCount:'変更 {n}件',
+        runQuery:'検索', matchCount:'一致 {n}件', pathStart:'JSONPathは $ で始めてください。', pathProperty:'ドットの後にプロパティ名を入力してください。',
+        pathBracket:'閉じ角括弧（]）がありません。', pathNotation:'この角括弧の記法には対応していません。', pathCharacter:'JSONPathに使用できない文字があります。',
+        sortAscending:'昇順に並べ替え', sortDescending:'降順に並べ替え', removeDuplicates:'重複行を削除',
+        jsonEscape:'JSON文字列をエスケープ', jsonUnescape:'JSON文字列のエスケープを解除', regexEscape:'正規表現の特殊文字をエスケープ',
+        dateTime:'日時', normalize:'正規化', isoLocal:'ISO 8601（現地時刻）', startDate:'開始日時', endDate:'終了日時', invalidDates:'有効な開始日時と終了日時を入力してください。',
+        milliseconds:'ミリ秒', seconds:'秒', minutes:'分', hours:'時間', days:'日', weeks:'週',
+        endAfter:'終了日時は開始日時より後です。', endBefore:'終了日時は開始日時より前です。', sameDate:'開始日時と終了日時は同じです。',
+        secretKey:'秘密鍵', message:'メッセージ', keyRequired:'秘密鍵を入力してください。', hmacFailed:'HMACを計算できませんでした。', hashFailed:'ハッシュを計算できませんでした。', characterSets:'文字種',
+        queryKey:'キー', queryValue:'値', httpSearch:'ステータスコードまたは検索語', httpNoMatch:'該当するHTTPステータスがありません。',
+        cidrInput:'IPv4アドレス / CIDR', cidrInvalid:'192.168.1.10/24 のようにIPv4アドレスとプレフィックス長を入力してください。', invalidIPv4:'有効なIPv4アドレスを入力してください。', invalidPrefix:'プレフィックス長は0〜32で指定してください。',
+        network:'ネットワーク', netmask:'サブネットマスク', broadcast:'ブロードキャスト', firstHost:'最初のホスト', lastHost:'最後のホスト', hostCount:'ホスト数',
+        invalidColor:'HEX、RGB、HSLのいずれかの形式で色を入力してください。', baseFontSize:'基準フォントサイズ', invalidNumbers:'有効な数値を入力してください。',
+        shadowX:'影の横方向のずれ', shadowY:'影の縦方向のずれ', blur:'ぼかし', borderRadius:'角の丸み',
+        detectedJson:'JSONとして認識', detectedJwt:'JWTらしい形式', detectedUrl:'URLとして認識', detectedTimestamp:'UNIXタイムスタンプらしい数値', detectedDataUri:'Data URIとして認識', detectedBase64:'Base64らしい形式', inspectText:'文字列を調べる',
+        helpConversions:'CSV・Hex・Unicode・URL・Data URI・Escapeでは、入力変更や変換エラー時に古い結果を消去します。Data URIのMIMEタイプは別に表示し、コピー・別ツールへの送信・入れ替えには本文だけを使います。Hexは2桁単位で入力してください。JSON文字列のエスケープ解除にはダブルクォートで囲んだ文字列が必要です。',
+        hexInvalid:'Hexは2桁単位の16進数、任意の0x接頭辞と空白・カンマ・コロン・ハイフン区切りで入力してください。', jsonStringOnly:'JSON文字列（ダブルクォートで囲まれた値）を入力してください。', dataUriInvalid:'UTF-8のテキストを含む有効なData URIを入力してください。', dataUriMetadata:'MIMEタイプ：{mime}',
+        helpTitle:'使い方と注意事項', helpBasicsTitle:'基本操作',
+        helpStep1:'Smart Inputに値を貼り付けると、形式に合うツールが候補に出ます。10桁（秒）や13桁（ミリ秒）の数字ではUNIX Timestampを最初に表示します。テキストのData URIも判定できます。',
+        helpStep2:'PCでは左の一覧、スマホでは「ツール」から切り替えます。Ctrl/⌘ + Kで検索パレットを開き、検索後はEnterで最上位の候補、↑↓で別の候補を選べます。IME変換中のキーでは開きません。',
+        helpStep3:'一覧や作業画面の★を押すと、お気に入りに登録できます。もう一度押すと解除できます。登録したツールは元のカテゴリにも残り、検索中は一致度順に1回ずつ表示されます。',
+        helpPrivacyTitle:'プライバシー', helpPrivacyBody:'入力・変換・解析はブラウザー内だけで行います。Smart Inputや各ツールの入力は、再読み込みするかタブを閉じると消えます。保存するのは言語とお気に入りのツールIDだけです。',
+        helpNotesTitle:'注意事項',
+        helpNoteJwt:'JWTはHeader/Payloadのデコードのみです。署名の正当性は検証しません。',
+        helpNoteCron:'Cronは一般的な5フィールド形式を対象にし、次回実行は端末のローカルタイムゾーンで計算します。実際のcron実装との差異に注意してください。',
+        helpNoteRegex:'正規表現はブラウザーのJavaScript RegExp仕様です。入力したパターンによっては処理に時間がかかる場合があります。',
+        helpNoteHash:'ファイルHashはファイル全体をブラウザーのメモリへ読み込んで計算します。非常に大きなファイルでは端末負荷が高くなります。',
+        helpOffline:'実行時通信はCSPで遮断しています。通常版とgzip自己解凍版はどちらも単一HTMLで利用できます。「バージョン情報をコピー」には配布形式も含まれます。入力内容やファイル名は含みません。',
         buildInfo:'ビルド情報', appVersion:'アプリバージョン', builtAt:'ビルド日時', dependencies:'内包依存', footer:'すべての処理はブラウザー内で完結'
       },
       en: {
-        brandMeta:'Developer tools · local only · single HTML', pageTitle:'Small developer conversions, in one place.', pageIntro:'Paste a value, detect its format, and jump straight to Base64, JSON, JWT, time, and other useful tools.', localOnly:'Fully local processing',
+        brandMeta:'{n} tools · local only · single HTML', pageTitle:'Small developer conversions, in one place.', pageIntro:'Paste a value, detect its format, and jump straight to Base64, JSON, JWT, time, and other useful tools.', localOnly:'Fully local processing',
         smartTitle:'Smart Input', smartNote:'Input is never saved', smartLabel:'Value to inspect', smartPlaceholder:'Paste JSON, JWT, URL, Base64, UNIX timestamp, or plain text…', smartEmpty:'Detected formats and suggested tools will appear here.', clearInput:'Clear input',
-        searchTools:'Search tools', tools:'Tools', chooseTool:'Choose a tool', favorite:'Favorite', favorites:'Favorites', allTools:'All tools', resetPersonalization:'Reset stars', resetTitle:'Reset favorites', resetMessage:'Remove all favorites. Tool input is not persisted and will not be affected.', resetAction:'Reset', resetDone:'Favorites reset', cancel:'Cancel', close:'Close', noTools:'No matching tools', toolCount:'{n} tools',
-        copy:'Copy', copied:'Copied', copyFailed:'Could not copy', sendToTool:'Send to tool', sendResultTitle:'Send result to another tool', swap:'Swap', emptyResult:'There is no result to send', sessionOnly:'Tool input is kept only until this tab is closed', input:'Input', output:'Output', result:'Result', encode:'Encode', decode:'Decode', format:'Format', minify:'Minify', sortKeys:'Sort keys', validate:'Validate', validJson:'Valid JSON', invalidJson:'JSON error', clear:'Clear', generate:'Generate', regenerate:'Regenerate', now:'Now', parse:'Parse', test:'Test', replace:'Replace', calculate:'Calculate', file:'File', selectFile:'Choose file', processing:'Processing…',
+        searchTools:'Search tools', tools:'Tools', chooseTool:'Choose a tool', addFavorite:'Add {tool} to favorites', removeFavorite:'Remove {tool} from favorites', favorites:'Favorites', allTools:'All tools', resetPersonalization:'Reset stars', resetTitle:'Reset favorites', resetMessage:'Remove all favorites. Tool input is not persisted and will not be affected.', resetAction:'Reset', resetDone:'Favorites reset', cancel:'Cancel', close:'Close', noTools:'No matching tools', toolCount:'{n} tools',
+        copy:'Copy', copied:'Copied', copyFailed:'Could not copy', sendToTool:'Send to tool', sendResultTitle:'Send result to another tool', swap:'Swap', emptyResult:'There is no result to send', sessionOnly:'Tool input is kept only until this tab is closed', input:'Input', output:'Output', result:'Result', encode:'Encode', decode:'Decode', format:'Format', minify:'Minify', sortKeys:'Sort keys', validate:'Validate', validJson:'Valid JSON', invalidJson:'Invalid JSON.', clear:'Clear', generate:'Generate', regenerate:'Regenerate', now:'Now', parse:'Parse', test:'Test', replace:'Replace', calculate:'Calculate', file:'File', selectFile:'Choose file', processing:'Processing…',
         categoryEncode:'Encode', categoryData:'Data', categoryTime:'Time', categorySecurity:'Security', categoryText:'Text', categoryWeb:'Web', categoryGenerate:'Generate', categoryDeveloper:'Developer',
         base64Title:'Base64', base64Desc:'Convert UTF-8 text and Base64', base64UrlSafe:'URL-safe output', base64Invalid:'Could not decode as Base64',
         urlCodecTitle:'URL Encode / Decode', urlCodecDesc:'Convert URI component escaping', componentMode:'URIComponent', fullUrlMode:'Full URI', invalidEncoding:'Contains invalid percent escapes',
@@ -645,7 +681,7 @@
         timestampTitle:'UNIX Timestamp', timestampDesc:'Convert seconds, milliseconds, and dates', timestampValue:'Timestamp / date', timestampHint:'10/13 digits, ISO 8601, or date text', localTime:'Local', utcTime:'UTC', iso8601:'ISO 8601', unixSeconds:'UNIX seconds', unixMilliseconds:'UNIX milliseconds', relative:'Relative', invalidDate:'Could not parse as a date',
         jwtTitle:'JWT Decoder', jwtDesc:'Inspect header, payload, and time claims', jwtToken:'JWT', jwtWarning:'Decode only. This does not verify the signature.', jwtInvalid:'Could not decode as JWT', header:'Header', payload:'Payload', signature:'Signature', expired:'Expired', active:'Within lifetime', notYetValid:'Not active yet',
         cronTitle:'Cron', cronDesc:'Inspect 5-field cron and next runs', cronExpression:'Cron expression', cronHint:'minute hour day month weekday', cronTimezone:'Calculation timezone', cronNext:'Next 5 runs', cronInvalid:'Could not parse cron expression', cronEveryMinute:'Every minute', cronEveryNMinutes:'Every {n} minutes', cronDaily:'Every day at {time}', cronHourly:'Every hour at minute {minute}', cronGeneric:'5-field cron',
-        regexTitle:'Regex Tester', regexDesc:'Inspect matches, groups, and replacement', pattern:'Pattern', flags:'Flags', testText:'Test text', replacement:'Replacement', matches:'Matches', noMatches:'No matches', regexInvalid:'Regex error', tooManyMatches:'Showing the first 1000 matches only',
+        regexTitle:'Regex Tester', regexDesc:'Inspect matches, groups, and replacement', pattern:'Pattern', flags:'Flags', testText:'Test text', replacement:'Replacement', matches:'Matches', noMatches:'No matches', regexInvalid:'Invalid regular expression. Check the pattern and flags.', tooManyMatches:'Showing the first 1000 matches only',
         hashTitle:'Hash', hashDesc:'Calculate SHA-1 / SHA-2 in the browser', hashAlgorithm:'Algorithm', hashText:'Text', hashFileHint:'The selected file never leaves this browser', hashEmpty:'Enter text or choose a file', hashUnavailable:'Web Crypto API is unavailable in this context', fileName:'File name', fileSize:'Size',
         uuidTitle:'UUID v4', uuidDesc:'Secure IDs with crypto.randomUUID', uuidCount:'Count', uuidFallback:'Generated from cryptographic random values',
         randomTitle:'Random String', randomDesc:'Generate by length and character sets', length:'Length', uppercase:'A-Z', lowercase:'a-z', numbers:'0-9', symbols:'Symbols', randomInvalid:'Select at least one character set',
@@ -653,8 +689,42 @@
         numberTitle:'Number Base', numberDesc:'Convert binary, octal, decimal, and hex', sourceBase:'Input base', auto:'Auto', decimal:'Decimal', hexadecimal:'Hex', binary:'Binary', octal:'Octal', integerOnly:'Enter an integer',
         caseTitle:'Case Converter', caseDesc:'Convert to camel, snake, kebab, and more', sourceText:'Source text', camelCase:'camelCase', pascalCase:'PascalCase', snakeCase:'snake_case', kebabCase:'kebab-case', constantCase:'CONSTANT_CASE', titleCase:'Title Case',
         textTitle:'Text Inspector', textDesc:'Count characters, UTF-8 bytes, and lines', characters:'Characters', utf8Bytes:'UTF-8 bytes', utf16Units:'UTF-16 units', words:'Words', lines:'Lines', trim:'Trim', dedupe:'Dedupe lines', sortLines:'Sort lines',
-        detectedJson:'Detected JSON', detectedJwt:'Looks like JWT', detectedUrl:'Detected URL', detectedTimestamp:'Looks like timestamp', detectedBase64:'Looks like Base64', inspectText:'Inspect text',
-        helpConversions:'CSV, Hex, Unicode, URL, Data URI, and Escape clear stale results when input changes or conversion fails. Data URI shows MIME separately; Copy, Send, and Swap use only the decoded payload. Hex requires complete byte pairs, and JSON unescape accepts JSON strings only.', hexInvalid:'Enter complete hex byte pairs, optionally prefixed with 0x and separated by whitespace, commas, colons, or hyphens.', jsonStringOnly:'Enter a JSON string (a value enclosed in double quotes).', dataUriInvalid:'Enter a valid data URI.', helpTitle:'How to use & notes', helpBasicsTitle:'Basics', helpStep1:'Paste a value into Smart Input to detect its format and get suggested tools.', helpStep2:'Use the sidebar on desktop or the Tools button on mobile. Ctrl/⌘ + K opens the palette. After searching, Enter opens the top match; ↑↓ selects another. IME composition keys do not open tools.', helpStep3:'With no search, starred tools appear in Favorites and their original categories. Search results show each matching tool once in relevance order.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'All input, conversion, and analysis stays in this browser. Tool input is kept in memory only for the lifetime of this tab and is not written to localStorage. Only language and favorite tool IDs are persisted.', helpNotesTitle:'Notes', helpNoteJwt:'JWT only decodes Header/Payload. It does not verify the signature.', helpNoteCron:'Cron supports common 5-field syntax. Next runs are calculated in the device local timezone and may differ from a specific cron implementation.', helpNoteRegex:'Regex uses the browser JavaScript RegExp engine. Some patterns can take a long time to evaluate.', helpNoteHash:'File hashing reads the full file into browser memory. Very large files can put pressure on device memory.', helpOffline:'Runtime connections are blocked by CSP. Both normal and gzip self-extracting releases work as local single HTML files.',
+        mode:'Mode', convert:'Convert', search:'Search', compare:'Compare', preview:'Preview', color:'Color', conversionFailed:'Could not convert the input. Check the format and try again.',
+        escapeText:'Escape', unescapeText:'Unescape', unicodeInvalid:'Enter a valid Unicode escape.',
+        hexInput:'Text or hex', textToHex:'Text → Hex', hexToText:'Hex → Text', invalidUtf8:'Could not decode the bytes as UTF-8 text.',
+        mimeType:'MIME type', percentText:'Percent-encode text', base64Payload:'Base64 payload',
+        yamlInput:'JSON or YAML', toYaml:'JSON → YAML', yamlToJson:'YAML → JSON', csvToJson:'CSV → JSON', toCsv:'JSON → CSV', csvInput:'CSV or JSON array',
+        yamlNote:'YAML parsing supports a simple subset of objects, arrays, numbers, booleans, null, and quoted strings.',
+        yamlMixed:'Mixed YAML structures are not supported.', yamlLine:'This YAML contains an unsupported line.',
+        csvEmpty:'No CSV rows found.', csvArray:'Enter a JSON array of objects.',
+        invalidJsonAt:'Invalid JSON at line {line}, column {column}.', leftJson:'Left JSON', rightJson:'Right JSON', noDifferences:'No differences', changeCount:'Changes: {n}',
+        runQuery:'Query', matchCount:'Matches: {n}', pathStart:'JSONPath must start with $.', pathProperty:'Invalid property after dot.',
+        pathBracket:'Missing ].', pathNotation:'Unsupported bracket notation.', pathCharacter:'Unexpected character in JSONPath.',
+        sortAscending:'Sort A → Z', sortDescending:'Sort Z → A', removeDuplicates:'Remove duplicates',
+        jsonEscape:'JSON string escape', jsonUnescape:'JSON string unescape', regexEscape:'Regex escape',
+        dateTime:'Date / time', normalize:'Normalize', isoLocal:'ISO 8601 (local offset)', startDate:'Start', endDate:'End', invalidDates:'Enter two valid dates.',
+        milliseconds:'Milliseconds', seconds:'Seconds', minutes:'Minutes', hours:'Hours', days:'Days', weeks:'Weeks',
+        endAfter:'End is after start.', endBefore:'End is before start.', sameDate:'Start and end are the same.',
+        secretKey:'Secret key', message:'Message', keyRequired:'Enter a secret key.', hmacFailed:'Could not calculate the HMAC.', hashFailed:'Could not calculate the hash.', characterSets:'Character sets',
+        queryKey:'Key', queryValue:'Value', httpSearch:'Code or search', httpNoMatch:'No matching HTTP status found.',
+        cidrInput:'IPv4 / CIDR', cidrInvalid:'Enter IPv4/prefix, for example 192.168.1.10/24', invalidIPv4:'Invalid IPv4 address.', invalidPrefix:'Prefix must be between 0 and 32.',
+        network:'Network', netmask:'Netmask', broadcast:'Broadcast', firstHost:'First host', lastHost:'Last host', hostCount:'Host count',
+        invalidColor:'Enter a HEX, RGB, or HSL color.', baseFontSize:'Base font size', invalidNumbers:'Enter valid numbers.',
+        shadowX:'Shadow X', shadowY:'Shadow Y', blur:'Blur', borderRadius:'Border radius',
+        detectedJson:'Detected JSON', detectedJwt:'Looks like JWT', detectedUrl:'Detected URL', detectedTimestamp:'Looks like a UNIX timestamp', detectedDataUri:'Detected Data URI', detectedBase64:'Looks like Base64', inspectText:'Inspect text',
+        helpConversions:'CSV, Hex, Unicode, URL, Data URI, and Escape clear old results when input changes or conversion fails. Data URI shows the MIME type separately. Copy, Send, and Swap use only the decoded payload. Hex requires complete byte pairs. JSON unescape requires a double-quoted JSON string.',
+        hexInvalid:'Enter complete hex byte pairs, optionally prefixed with 0x and separated by whitespace, commas, colons, or hyphens.', jsonStringOnly:'Enter a JSON string (a value enclosed in double quotes).', dataUriInvalid:'Enter a valid data URI containing UTF-8 text.', dataUriMetadata:'MIME type: {mime}',
+        helpTitle:'How to use & notes', helpBasicsTitle:'Basics',
+        helpStep1:'Paste a value into Smart Input to detect its format and see suggested tools. UNIX Timestamp comes first for 10-digit seconds or 13-digit milliseconds. Smart Input also recognizes text Data URIs.',
+        helpStep2:'Use the sidebar on desktop or the Tools button on mobile. Ctrl/⌘ + K opens the palette. After searching, Enter opens the top match; ↑↓ selects another. IME composition keys do not open tools.',
+        helpStep3:'Use the star in the list or next to the open tool to add or remove a favorite. Favorites stay in their original categories. Search shows each tool once in relevance order.',
+        helpPrivacyTitle:'Privacy', helpPrivacyBody:'All processing stays in this browser. Reloading or closing the tab clears Smart Input and tool entries. Only the language and favorite tool IDs are saved.',
+        helpNotesTitle:'Notes',
+        helpNoteJwt:'JWT only decodes Header/Payload. It does not verify the signature.',
+        helpNoteCron:'Cron supports common 5-field syntax. Next runs are calculated in the device local timezone and may differ from a specific cron implementation.',
+        helpNoteRegex:'Regex uses the browser JavaScript RegExp engine. Some patterns can take a long time to evaluate.',
+        helpNoteHash:'File hashing reads the full file into browser memory. Very large files can put pressure on device memory.',
+        helpOffline:'CSP blocks runtime connections. Both the readable and gzip self-extracting versions work as local HTML files. Copy version info includes the file variant and excludes your input and filenames.',
         buildInfo:'Build information', appVersion:'App version', builtAt:'Built at', dependencies:'Embedded dependencies', footer:'All processing stays in the browser'
       }
     };
@@ -712,7 +782,25 @@
     let pickerMode = 'open';
     let transferGetter = null;
 
-    function t(key, vars={}) { let s=translations[language]?.[key] ?? translations.en[key] ?? key; Object.entries(vars).forEach(([k,v])=>{ s=s.replaceAll(`{${k}}`,String(v)); }); return s; }
+    function t(key, vars={}) { let s=translations[language]?.[key] ?? translations.en[key] ?? key; Object.entries(vars).forEach(([k,v])=>{ s=s.replaceAll(`{${k}}`,()=>String(v)); }); return s; }
+
+    // Only messages written for the UI may reach status lines.
+    class InputError extends Error {}
+    function showInputError(status, error, fallback='conversionFailed') {
+      status.textContent=error instanceof InputError ? error.message : t(fallback);
+      status.className='status-line error';
+    }
+    function parseJsonInput(value) {
+      try { return JSON.parse(value); }
+      catch(error) {
+        // Some engines report a location. Never display parser text or an input excerpt.
+        const position=error.message.match(/(?:\(|at )line (\d+) column (\d+)(?:\)| of the JSON data)$/);
+        throw new InputError(position
+          ? t('invalidJsonAt',{line:position[1],column:position[2]})
+          : t('invalidJson'));
+      }
+    }
+
     function readStorage(key) { try { return localStorage.getItem(key); } catch { return null; } }
     function writeStorage(key,value) { try { localStorage.setItem(key,value); } catch { /* private context */ } }
     function migrateLegacyStorage() { for (const suffix of ['language','favorites']) { const currentKey=`${APP_CONFIG.slug}:${suffix}`, legacyKey=`${legacyStoragePrefix}:${suffix}`; if(readStorage(currentKey)!==null) continue; const legacyValue=readStorage(legacyKey); if(legacyValue!==null) writeStorage(currentKey,legacyValue); } }
@@ -766,7 +854,7 @@
     window.AppConfirm = AppConfirm;
 
     function utf8ToBase64(text) { const bytes=new TextEncoder().encode(text); let binary=''; const chunk=0x8000; for(let i=0;i<bytes.length;i+=chunk) binary+=String.fromCharCode(...bytes.subarray(i,i+chunk)); return btoa(binary); }
-    function base64ToUtf8(value) { let clean=value.trim().replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/'); while(clean.length%4) clean+='='; const binary=atob(clean); const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0)); return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes); }
+    function base64ToUtf8(value) { let clean=value.trim().replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/'); while(clean.length%4) clean+='='; const bytes=decodeBase64Bytes(clean); return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes); }
     function isLikelyBase64(value) { const clean=value.trim().replace(/\s+/g,''); if(clean.length<8||clean.length%4===1||!/^[A-Za-z0-9+/_-]+={0,2}$/.test(clean)) return false; try { const decoded=base64ToUtf8(clean); if(!decoded) return false; const printable=[...decoded].filter(ch=>{const c=ch.codePointAt(0);return c===9||c===10||c===13||c>=32;}).length; return printable/[...decoded].length>.85; } catch { return false; } }
     function decodeJwtPart(part) { return JSON.parse(base64ToUtf8(part)); }
     function safeJson(value) { return JSON.stringify(value,null,2); }
@@ -907,7 +995,10 @@
     function toolSearchScore(tool,query){ const q=query.trim().toLowerCase(); if(!q)return 0; const title=t(tool.title).toLowerCase(),id=tool.id.toLowerCase(),aliases=toolAliasText(tool).toLowerCase(),keywords=tool.keywords.toLowerCase(),descriptions=`${toolDescription(tool)} ${tool.desc} ${tool.descJa||''}`.toLowerCase(); if(title===q||id===q)return 0; if(title.startsWith(q)||id.startsWith(q))return 1; if(aliases.split(/\s+/).includes(q))return 1; if(aliases.includes(q))return 2; if(keywords.includes(q))return 3; if(title.includes(q)||id.includes(q))return 3; if(descriptions.includes(q))return 5; return Infinity; }
     function toolSearchMatch(tool,query) { return Number.isFinite(toolSearchScore(tool,query)); }
     function starSvg(filled=false) { return `<svg viewBox="0 0 24 24" ${filled?'fill="currentColor"':'fill="none"'} stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>`; }
-    function toolRow(tool) { const fav=favorites.includes(tool.id); return `<div class="tool-row${tool.id===currentToolId?' active':''}"><button class="tool-open" type="button" data-open-tool="${tool.id}" aria-current="${tool.id===currentToolId?'true':'false'}"><span class="tool-row-icon">${icons[tool.icon]}</span><span class="tool-row-copy"><span class="tool-row-title">${escapeHtml(t(tool.title))}</span><span class="tool-row-desc">${escapeHtml(toolDescription(tool))}</span></span></button><button class="star-button${fav?' active':''}" type="button" data-favorite-tool="${tool.id}" aria-label="${escapeHtml(t('favorite'))}" aria-pressed="${fav}">${starSvg(fav)}</button></div>`; }
+    function favoriteLabel(tool, active) {
+      return t(active ? 'removeFavorite' : 'addFavorite', {tool:t(tool.title)});
+    }
+    function toolRow(tool) { const fav=favorites.includes(tool.id); return `<div class="tool-row${tool.id===currentToolId?' active':''}"><button class="tool-open" type="button" data-open-tool="${tool.id}" aria-current="${tool.id===currentToolId?'true':'false'}"><span class="tool-row-icon">${icons[tool.icon]}</span><span class="tool-row-copy"><span class="tool-row-title">${escapeHtml(t(tool.title))}</span><span class="tool-row-desc">${escapeHtml(toolDescription(tool))}</span></span></button><button class="star-button${fav?' active':''}" type="button" data-favorite-tool="${tool.id}" aria-label="${escapeHtml(favoriteLabel(tool,fav))}" aria-pressed="${fav}">${starSvg(fav)}</button></div>`; }
     function renderToolList(container,query='') {
       const sourceTools=container.id==='pickerList'&&pickerMode==='transfer'?tools.filter(tool=>seedSelectors[tool.id]):tools; const matched=sourceTools.filter(tool=>toolSearchMatch(tool,query)).sort((a,b)=>toolSearchScore(a,query)-toolSearchScore(b,query)||tools.indexOf(a)-tools.indexOf(b));
       keyboardSelection.set(container.id,-1);
@@ -935,7 +1026,13 @@
     }
     function refreshToolBrowsers() { renderToolList($('#toolList'),$('#toolSearch').value); renderToolList($('#pickerList'),$('#pickerSearch').value); $('#toolCount').textContent=t('toolCount',{n:tools.length}); updateWorkspaceFavorite(); }
     function toggleFavorite(id) { favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[id,...favorites.filter(x=>x!==id)]; writeStorage(storageKeys.favorites,JSON.stringify(favorites)); refreshToolBrowsers(); }
-    function updateWorkspaceFavorite() { const btn=$('#workspaceFavorite'); const fav=favorites.includes(currentToolId); btn.classList.toggle('active',fav); btn.setAttribute('aria-pressed',String(fav)); btn.innerHTML=starSvg(fav); }
+    function updateWorkspaceFavorite() {
+      const btn=$('#workspaceFavorite'), fav=favorites.includes(currentToolId);
+      btn.classList.toggle('active',fav);
+      btn.setAttribute('aria-label',favoriteLabel(toolMap[currentToolId],fav));
+      btn.setAttribute('aria-pressed',String(fav));
+      btn.innerHTML=starSvg(fav);
+    }
 
     function captureWorkspaceState() { const state={}; $$('#workspaceBody input,#workspaceBody textarea,#workspaceBody select').forEach(el=>{if(!el.id||el.type==='file')return;state[el.id]=el.type==='checkbox'?el.checked:el.value;}); return state; }
     function saveCurrentToolState(){ if(toolMap[currentToolId]) toolSessionState.set(currentToolId,captureWorkspaceState()); }
@@ -958,15 +1055,49 @@
     }
     function openTool(id,seed=null) { if(!toolMap[id])id='base64'; saveCurrentToolState(); currentToolId=id; pendingSeed=seed; if(location.hash!==`#${id}`) history.pushState(null,'',`#${id}`); renderCurrentTool(); refreshToolBrowsers(); if($('#toolPickerDialog').open) $('#toolPickerDialog').close(); resetPickerMode(); requestAnimationFrame(scrollToWorkspaceHeader); }
 
+    function decodeDataUri(value) {
+      const match=value.trim().match(/^data:([^,]*),(.*)$/is);
+      if(!match) throw new InputError(t('dataUriInvalid'));
+      const [,meta,payload]=match;
+      const base64=/;base64$/i.test(meta);
+      return {
+        mime:meta.replace(/;base64$/i,'') || 'text/plain;charset=US-ASCII',
+        mode:base64 ? 'base64' : 'percent',
+        text:base64 ? base64ToUtf8(payload) : decodeURIComponent(payload)
+      };
+    }
+    function isLikelyDataUri(value) {
+      try {
+        // Only suggest text the tool can decode, with an optional type and name=value parameters.
+        const [type,...params]=decodeDataUri(value).mime.split(';');
+        return (!type || /^[\w!#$&^.+-]+\/[\w!#$&^.+-]+$/.test(type))
+          && params.every(param=>/^[\w!#$&^.+-]+=[^\s;]+$/.test(param));
+      } catch { return false; }
+    }
     function detectSmartInput(value) {
-      const v=value.trim(); const out=[]; if(!v)return out;
-      if(v.split('.').length===3&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(v)){ try{decodeJwtPart(v.split('.')[0]);decodeJwtPart(v.split('.')[1]);out.push({id:'jwt',label:'detectedJwt'});}catch{} }
+      const v=value.trim();
+      if(!v) return [];
+      const text={id:'text',label:'inspectText'};
+      // Data URIs can be large and cannot match any of the remaining formats.
+      if(/^data:/i.test(v)) return isLikelyDataUri(v) ? [{id:'data-uri',label:'detectedDataUri'},text] : [text];
+
+      const out=[];
+      const jwt=v.match(/^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/);
+      if(jwt) {
+        try {
+          decodeJwtPart(jwt[1]);
+          decodeJwtPart(jwt[2]);
+          out.push({id:'jwt',label:'detectedJwt'});
+        } catch {}
+      }
+      if(/^\d{10}(?:\d{3})?$/.test(v) && parseDateInput(v)) out.push({id:'timestamp',label:'detectedTimestamp'});
       try { JSON.parse(v); out.push({id:'json',label:'detectedJson'}); } catch {}
-      try { const u=new URL(v); if(['http:','https:','ftp:','ws:','wss:'].includes(u.protocol)) out.push({id:'url-parser',label:'detectedUrl'}); } catch {}
-      if(/^\d{10}$|^\d{13}$/.test(v) && parseDateInput(v)) out.push({id:'timestamp',label:'detectedTimestamp'});
-      if(isLikelyBase64(v)&&!out.some(x=>x.id==='jwt')) out.push({id:'base64',label:'detectedBase64'});
-      out.push({id:'text',label:'inspectText'});
-      const seen=new Set(); return out.filter(item=>!seen.has(item.id)&&seen.add(item.id));
+      try {
+        const u=new URL(v);
+        if(['http:','https:','ftp:','ws:','wss:'].includes(u.protocol)) out.push({id:'url-parser',label:'detectedUrl'});
+      } catch {}
+      if(isLikelyBase64(v)) out.push({id:'base64',label:'detectedBase64'});
+      return [...out,text];
     }
     function renderSmartSuggestions() { const value=$('#smartInput').value; $('#smartClear').classList.toggle('show',Boolean(value)); const suggestions=detectSmartInput(value); const box=$('#smartSuggestions'); if(!value.trim()){box.innerHTML=`<p class="smart-empty">${escapeHtml(t('smartEmpty'))}</p>`;return;} box.innerHTML=suggestions.map(item=>`<button class="suggestion" type="button" data-smart-tool="${item.id}">${icons[toolMap[item.id].icon]}<span>${escapeHtml(t(item.label))}</span></button>`).join(''); box.querySelectorAll('[data-smart-tool]').forEach(btn=>btn.addEventListener('click',()=>openTool(btn.dataset.smartTool,$('#smartInput').value))); }
 
@@ -989,7 +1120,7 @@
     function initEntity(){const input=$('#entityInput'),out=$('#entityOutput');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}let action=/&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i.test(input.value)?'decode':'encode';const run=kind=>{action=kind;if(kind==='encode')out.textContent=input.value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');else{const ta=document.createElement('textarea');ta.innerHTML=input.value;out.textContent=ta.value;}out.classList.toggle('empty',!out.textContent);};const live=debounce(()=>run(action));$('#entityEncode').onclick=()=>run('encode');$('#entityDecode').onclick=()=>run('decode');input.addEventListener('input',live);if(input.value)run(action);setupCopyButton(()=>out.textContent,()=>swapInputOutput(input,out));}
 
     function renderJson(){return `<div class="field-grid"><div class="field full"><label for="jsonInput"><span>${t('input')}</span><span class="field-hint">${t('jsonInputHint')}</span></label><textarea class="textarea code" id="jsonInput" spellcheck="false"></textarea></div><div class="field full"><div class="button-row"><button class="button primary" id="jsonFormat" type="button">${t('format')}</button><button class="button" id="jsonMinify" type="button">${t('minify')}</button><button class="button" id="jsonSort" type="button">${t('sortKeys')}</button><button class="button" id="jsonValidate" type="button">${t('validate')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box empty" id="jsonOutput"></div><div class="status-line" id="jsonStatus"></div></div></div>`;}
-    function initJson(){const input=$('#jsonInput'),out=$('#jsonOutput'),status=$('#jsonStatus');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=mode=>{try{const data=JSON.parse(input.value);let result='';if(mode==='format')result=JSON.stringify(data,null,2);if(mode==='minify')result=JSON.stringify(data);if(mode==='sort')result=JSON.stringify(sortJson(data),null,2);if(mode==='validate')result=JSON.stringify(data,null,2);out.textContent=result;out.classList.remove('empty');status.textContent=t('validJson');status.className='status-line ok';}catch(e){out.textContent='';out.classList.add('empty');status.textContent=`${t('invalidJson')}: ${e.message}`;status.className='status-line error';}};$('#jsonFormat').onclick=()=>run('format');$('#jsonMinify').onclick=()=>run('minify');$('#jsonSort').onclick=()=>run('sort');$('#jsonValidate').onclick=()=>run('validate');setupCopyButton(()=>out.textContent,()=>swapInputOutput(input,out));}
+    function initJson(){const input=$('#jsonInput'),out=$('#jsonOutput'),status=$('#jsonStatus');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=mode=>{try{const data=parseJsonInput(input.value);let result='';if(mode==='format')result=JSON.stringify(data,null,2);if(mode==='minify')result=JSON.stringify(data);if(mode==='sort')result=JSON.stringify(sortJson(data),null,2);if(mode==='validate')result=JSON.stringify(data,null,2);out.textContent=result;out.classList.remove('empty');status.textContent=t('validJson');status.className='status-line ok';}catch(e){out.textContent='';out.classList.add('empty');showInputError(status,e);}};$('#jsonFormat').onclick=()=>run('format');$('#jsonMinify').onclick=()=>run('minify');$('#jsonSort').onclick=()=>run('sort');$('#jsonValidate').onclick=()=>run('validate');setupCopyButton(()=>out.textContent,()=>swapInputOutput(input,out));}
 
     function renderTimestamp(){return `<div class="field-grid"><div class="field full"><label for="timestampInput"><span>${t('timestampValue')}</span><span class="field-hint">${t('timestampHint')}</span></label><input class="input code" id="timestampInput" type="text" autocomplete="off"></div><div class="field full"><div class="button-row"><button class="button primary" id="timestampParse" type="button">${t('parse')}</button><button class="button" id="timestampNow" type="button">${t('now')}</button></div><div class="status-line" id="timestampStatus"></div><div class="kv-list" id="timestampResults" style="margin-top:12px"></div></div></div>`;}
     function initTimestamp(){const input=$('#timestampInput'),status=$('#timestampStatus'),results=$('#timestampResults');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const render=date=>{if(!date||Number.isNaN(date.getTime())){status.textContent=t('invalidDate');status.className='status-line error';results.innerHTML='';return;}status.textContent='';status.className='status-line';const vals=[[t('localTime'),localDateTime(date)],[t('utcTime'),date.toUTCString()],[t('iso8601'),date.toISOString()],[t('unixSeconds'),Math.floor(date.getTime()/1000)],[t('unixMilliseconds'),date.getTime()],[t('relative'),relativeTime(date)]];results.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(k)}</div><div class="kv-value">${escapeHtml(v)}</div></div>`).join('');};$('#timestampParse').onclick=()=>render(parseDateInput(input.value));$('#timestampNow').onclick=()=>{const d=new Date();input.value=String(Math.floor(d.getTime()/1000));render(d);};if(input.value)render(parseDateInput(input.value));}
@@ -1001,19 +1132,19 @@
     function initCron(){const input=$('#cronInput'),status=$('#cronStatus'),result=$('#cronResult');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=()=>{try{const spec=parseCron(input.value);const runs=nextCronRuns(spec,5);status.textContent='';status.className='status-line';result.innerHTML=`<div class="notice"><strong>${escapeHtml(describeCron(input.value))}</strong><br>${escapeHtml(t('cronTimezone'))}: ${escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local')}</div><div class="result-head"><strong>${t('cronNext')}</strong></div>${runs.length?`<ol class="next-runs">${runs.map(d=>`<li>${escapeHtml(localDateTime(d))}</li>`).join('')}</ol>`:`<div class="status-line error">${t('cronInvalid')}</div>`}`;}catch(e){status.textContent=t('cronInvalid');status.className='status-line error';result.innerHTML='';}};$('#cronParse').onclick=run;$$('[data-cron-preset]').forEach(btn=>btn.onclick=()=>{input.value=btn.dataset.cronPreset;run();});run();}
 
     function renderRegex(){return `<div class="field-grid"><div class="field"><label for="regexPattern">${t('pattern')}</label><input class="input code" id="regexPattern" value="\\b\\w+@\\w+\\.\\w+\\b" spellcheck="false"></div><div class="field"><span class="field-label">${t('flags')}</span><div class="inline-checks" style="min-height:41px;align-items:center"><label class="check"><input type="checkbox" data-regex-flag="g" checked> g</label><label class="check"><input type="checkbox" data-regex-flag="i" checked> i</label><label class="check"><input type="checkbox" data-regex-flag="m"> m</label><label class="check"><input type="checkbox" data-regex-flag="s"> s</label><label class="check"><input type="checkbox" data-regex-flag="u" checked> u</label></div></div><div class="field full"><label for="regexText">${t('testText')}</label><textarea class="textarea code" id="regexText" spellcheck="false">hello@example.com\nno match\nKitty@Browser.dev</textarea></div><div class="field full"><label for="regexReplacement">${t('replacement')}</label><input class="input code" id="regexReplacement" value="[email]"><div class="button-row"><button class="button primary" id="regexTest" type="button">${t('test')}</button><button class="button" id="regexReplace" type="button">${t('replace')}</button></div><div class="status-line" id="regexStatus"></div><div class="result-head"><strong>${t('matches')}</strong></div><div class="match-preview" id="regexPreview"></div><div class="match-list" id="regexMatches"></div></div></div>`;}
-    function initRegex(){const pattern=$('#regexPattern'),text=$('#regexText'),replacement=$('#regexReplacement'),status=$('#regexStatus'),preview=$('#regexPreview'),list=$('#regexMatches');if(pendingSeed){text.value=pendingSeed;pendingSeed=null;}const flags=()=>$$('[data-regex-flag]').filter(x=>x.checked).map(x=>x.dataset.regexFlag).join('');const test=()=>{try{let f=flags();if(!f.includes('g'))f+='g';const re=new RegExp(pattern.value,f);const matches=[];let m;while((m=re.exec(text.value))&&matches.length<1000){matches.push(m);if(m[0]==='')re.lastIndex++;}let html='',pos=0;for(const match of matches){html+=escapeHtml(text.value.slice(pos,match.index))+`<mark>${escapeHtml(match[0])}</mark>`;pos=match.index+match[0].length;}html+=escapeHtml(text.value.slice(pos));preview.innerHTML=html||escapeHtml(text.value);list.innerHTML=matches.slice(0,30).map((m,i)=>`<div class="match-item">#${i+1} @${m.index}: ${escapeHtml(m[0])}${m.length>1?`<br>${m.slice(1).map((g,j)=>`$${j+1} = ${escapeHtml(String(g))}`).join('<br>')}`:''}</div>`).join('');status.textContent=matches.length?`${formatNumber(matches.length)} ${t('matches')}${matches.length>=1000?` · ${t('tooManyMatches')}`:''}`:t('noMatches');status.className=`status-line ${matches.length?'ok':''}`;}catch(e){status.textContent=`${t('regexInvalid')}: ${e.message}`;status.className='status-line error';preview.textContent='';list.innerHTML='';}};$('#regexTest').onclick=test;$('#regexReplace').onclick=()=>{try{const re=new RegExp(pattern.value,flags());preview.textContent=text.value.replace(re,replacement.value);list.innerHTML='';status.textContent='';status.className='status-line';}catch(e){status.textContent=`${t('regexInvalid')}: ${e.message}`;status.className='status-line error';}};test();}
+    function initRegex(){const pattern=$('#regexPattern'),text=$('#regexText'),replacement=$('#regexReplacement'),status=$('#regexStatus'),preview=$('#regexPreview'),list=$('#regexMatches');if(pendingSeed){text.value=pendingSeed;pendingSeed=null;}const flags=()=>$$('[data-regex-flag]').filter(x=>x.checked).map(x=>x.dataset.regexFlag).join('');const test=()=>{try{let f=flags();if(!f.includes('g'))f+='g';const re=new RegExp(pattern.value,f);const matches=[];let m;while((m=re.exec(text.value))&&matches.length<1000){matches.push(m);if(m[0]==='')re.lastIndex++;}let html='',pos=0;for(const match of matches){html+=escapeHtml(text.value.slice(pos,match.index))+`<mark>${escapeHtml(match[0])}</mark>`;pos=match.index+match[0].length;}html+=escapeHtml(text.value.slice(pos));preview.innerHTML=html||escapeHtml(text.value);list.innerHTML=matches.slice(0,30).map((m,i)=>`<div class="match-item">#${i+1} @${m.index}: ${escapeHtml(m[0])}${m.length>1?`<br>${m.slice(1).map((g,j)=>`$${j+1} = ${escapeHtml(String(g))}`).join('<br>')}`:''}</div>`).join('');status.textContent=matches.length?`${formatNumber(matches.length)} ${t('matches')}${matches.length>=1000?` · ${t('tooManyMatches')}`:''}`:t('noMatches');status.className=`status-line ${matches.length?'ok':''}`;}catch(e){showInputError(status,e,'regexInvalid');preview.textContent='';list.innerHTML='';}};$('#regexTest').onclick=test;$('#regexReplace').onclick=()=>{try{const re=new RegExp(pattern.value,flags());preview.textContent=text.value.replace(re,replacement.value);list.innerHTML='';status.textContent='';status.className='status-line';}catch(e){showInputError(status,e,'regexInvalid');}};test();}
 
     function renderHash(){return `<div class="field-grid"><div class="field"><label for="hashAlgorithm">${t('hashAlgorithm')}</label><select class="select code" id="hashAlgorithm"><option>SHA-256</option><option>SHA-1</option><option>SHA-384</option><option>SHA-512</option></select></div><div class="field"><label for="hashFile">${t('file')}</label><input class="input" id="hashFile" type="file"></div><div class="field full"><label for="hashText">${t('hashText')}</label><textarea class="textarea code" id="hashText" spellcheck="false"></textarea><div class="status-line">${t('hashFileHint')}</div><div class="button-row"><button class="button primary" id="hashCalculate" type="button">${t('calculate')}</button></div>${copyResultHeader()}<div class="output-box empty" id="hashOutput"></div><div class="status-line" id="hashStatus"></div></div></div>`;}
-    function initHash(){const text=$('#hashText'),file=$('#hashFile'),alg=$('#hashAlgorithm'),out=$('#hashOutput'),status=$('#hashStatus');if(pendingSeed){text.value=pendingSeed;pendingSeed=null;}$('#hashCalculate').onclick=async()=>{try{if(!crypto.subtle)throw new Error(t('hashUnavailable'));let data,label='';if(file.files[0]){status.textContent=t('processing');const f=file.files[0];data=await f.arrayBuffer();label=`${t('fileName')}: ${f.name} · ${t('fileSize')}: ${formatBytes(f.size)}`;}else if(text.value){data=new TextEncoder().encode(text.value);}else{status.textContent=t('hashEmpty');status.className='status-line error';return;}const hash=await crypto.subtle.digest(alg.value,data);out.textContent=[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');out.classList.remove('empty');status.textContent=label;status.className='status-line ok';}catch(e){status.textContent=e.message;status.className='status-line error';}};setupCopyButton(()=>out.textContent);}
+    function initHash(){const text=$('#hashText'),file=$('#hashFile'),alg=$('#hashAlgorithm'),out=$('#hashOutput'),status=$('#hashStatus');if(pendingSeed){text.value=pendingSeed;pendingSeed=null;}$('#hashCalculate').onclick=async()=>{try{if(!crypto.subtle)throw new InputError(t('hashUnavailable'));let data,label='';if(file.files[0]){status.textContent=t('processing');const f=file.files[0];data=await f.arrayBuffer();label=`${t('fileName')}: ${f.name} · ${t('fileSize')}: ${formatBytes(f.size)}`;}else if(text.value){data=new TextEncoder().encode(text.value);}else{status.textContent=t('hashEmpty');status.className='status-line error';return;}const hash=await crypto.subtle.digest(alg.value,data);out.textContent=[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');out.classList.remove('empty');status.textContent=label;status.className='status-line ok';}catch(e){showInputError(status,e,'hashFailed');}};setupCopyButton(()=>out.textContent);}
 
     function renderUuid(){return `<div class="field-grid"><div class="field"><label for="uuidCount">${t('uuidCount')}</label><input class="input" id="uuidCount" type="number" min="1" max="100" value="5"></div><div class="field" style="display:flex;align-items:flex-end"><button class="button primary" id="uuidGenerate" type="button">${t('generate')}</button></div><div class="field full">${copyResultHeader()}<div class="output-box" id="uuidOutput"></div></div></div>`;}
     function initUuid(){const count=$('#uuidCount'),out=$('#uuidOutput');const run=()=>{const n=Math.min(100,Math.max(1,Number(count.value)||1));count.value=String(n);out.textContent=Array.from({length:n},uuidV4).join('\n');};$('#uuidGenerate').onclick=run;setupCopyButton(()=>out.textContent);run();}
 
-    function renderRandom(){return `<div class="field-grid"><div class="field"><label for="randomLength">${t('length')}</label><input class="input" id="randomLength" type="number" min="1" max="4096" value="32"></div><div class="field"><span class="field-label">Character sets</span><div class="inline-checks" style="min-height:41px;align-items:center"><label class="check"><input id="randomUpper" type="checkbox" checked> ${t('uppercase')}</label><label class="check"><input id="randomLower" type="checkbox" checked> ${t('lowercase')}</label><label class="check"><input id="randomNumbers" type="checkbox" checked> ${t('numbers')}</label><label class="check"><input id="randomSymbols" type="checkbox"> ${t('symbols')}</label></div></div><div class="field full"><div class="button-row"><button class="button primary" id="randomGenerate" type="button">${t('generate')}</button></div>${copyResultHeader()}<div class="output-box" id="randomOutput"></div><div class="status-line" id="randomStatus"></div></div></div>`;}
+    function renderRandom(){return `<div class="field-grid"><div class="field"><label for="randomLength">${t('length')}</label><input class="input" id="randomLength" type="number" min="1" max="4096" value="32"></div><div class="field"><span class="field-label">${t('characterSets')}</span><div class="inline-checks" style="min-height:41px;align-items:center"><label class="check"><input id="randomUpper" type="checkbox" checked> ${t('uppercase')}</label><label class="check"><input id="randomLower" type="checkbox" checked> ${t('lowercase')}</label><label class="check"><input id="randomNumbers" type="checkbox" checked> ${t('numbers')}</label><label class="check"><input id="randomSymbols" type="checkbox"> ${t('symbols')}</label></div></div><div class="field full"><div class="button-row"><button class="button primary" id="randomGenerate" type="button">${t('generate')}</button></div>${copyResultHeader()}<div class="output-box" id="randomOutput"></div><div class="status-line" id="randomStatus"></div></div></div>`;}
     function initRandom(){const out=$('#randomOutput'),status=$('#randomStatus');const run=()=>{let alphabet='';if($('#randomUpper').checked)alphabet+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';if($('#randomLower').checked)alphabet+='abcdefghijklmnopqrstuvwxyz';if($('#randomNumbers').checked)alphabet+='0123456789';if($('#randomSymbols').checked)alphabet+='!@#$%^&*()-_=+[]{};:,.?';if(!alphabet){status.textContent=t('randomInvalid');status.className='status-line error';out.textContent='';return;}const n=Math.min(4096,Math.max(1,Number($('#randomLength').value)||32));$('#randomLength').value=String(n);out.textContent=randomString(n,alphabet);status.textContent='';status.className='status-line';};$('#randomGenerate').onclick=run;setupCopyButton(()=>out.textContent);run();}
 
     function renderUrlParser(){return `<div class="field-grid"><div class="field full"><label for="urlParserInput"><span>${t('urlValue')}</span><span class="field-hint">${t('urlExample')}</span></label><input class="input code" id="urlParserInput" type="text" spellcheck="false"></div><div class="field full"><div class="button-row"><button class="button primary" id="urlParserParse" type="button">${t('parse')}</button></div><div class="status-line" id="urlParserStatus"></div><div id="urlParserResult"></div></div></div>`;}
-    function initUrlParser(){const input=$('#urlParserInput'),status=$('#urlParserStatus'),result=$('#urlParserResult');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}else if(!input.value) input.value='https://example.com:8080/path/to?q=kitty&lang=ja#section';const run=()=>{try{const u=new URL(input.value.trim());status.textContent='';status.className='status-line';const kv=[[t('protocol'),u.protocol],[t('hostname'),u.hostname],[t('port'),u.port||'—'],[t('pathname'),u.pathname],[t('hashFragment'),u.hash||'—'],[t('origin'),u.origin]];const query=[...u.searchParams.entries()];result.innerHTML=`<div class="kv-list" style="margin-top:12px">${kv.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(k)}</div><div class="kv-value">${escapeHtml(v)}</div></div>`).join('')}</div><div class="result-head"><strong>${t('query')}</strong></div>${query.length?`<div style="overflow:auto"><table class="query-table"><thead><tr><th>Key</th><th>Value</th></tr></thead><tbody>${query.map(([k,v])=>`<tr><td><code>${escapeHtml(k)}</code></td><td><code>${escapeHtml(v)}</code></td></tr>`).join('')}</tbody></table></div>`:`<div class="output-box empty">—</div>`}`;}catch(e){status.textContent=t('invalidUrl');status.className='status-line error';result.innerHTML='';}};const live=debounce(run);$('#urlParserParse').onclick=run;input.addEventListener('input',live);run();}
+    function initUrlParser(){const input=$('#urlParserInput'),status=$('#urlParserStatus'),result=$('#urlParserResult');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}else if(!input.value) input.value='https://example.com:8080/path/to?q=kitty&lang=ja#section';const run=()=>{try{const u=new URL(input.value.trim());status.textContent='';status.className='status-line';const kv=[[t('protocol'),u.protocol],[t('hostname'),u.hostname],[t('port'),u.port||'—'],[t('pathname'),u.pathname],[t('hashFragment'),u.hash||'—'],[t('origin'),u.origin]];const query=[...u.searchParams.entries()];result.innerHTML=`<div class="kv-list" style="margin-top:12px">${kv.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(k)}</div><div class="kv-value">${escapeHtml(v)}</div></div>`).join('')}</div><div class="result-head"><strong>${t('query')}</strong></div>${query.length?`<div style="overflow:auto"><table class="query-table"><thead><tr><th>${t('queryKey')}</th><th>${t('queryValue')}</th></tr></thead><tbody>${query.map(([k,v])=>`<tr><td><code>${escapeHtml(k)}</code></td><td><code>${escapeHtml(v)}</code></td></tr>`).join('')}</tbody></table></div>`:`<div class="output-box empty">—</div>`}`;}catch(e){status.textContent=t('invalidUrl');status.className='status-line error';result.innerHTML='';}};const live=debounce(run);$('#urlParserParse').onclick=run;input.addEventListener('input',live);run();}
 
     function renderNumberBase(){return `<div class="field-grid"><div class="field"><label for="numberInput">${t('input')}</label><input class="input code" id="numberInput" value="255" spellcheck="false"></div><div class="field"><label for="numberBase">${t('sourceBase')}</label><select class="select" id="numberBase"><option value="auto">${t('auto')}</option><option value="2">2</option><option value="8">8</option><option value="10">10</option><option value="16">16</option></select></div><div class="field full"><div class="button-row"><button class="button primary" id="numberConvert" type="button">${t('calculate')}</button></div><div class="status-line" id="numberStatus"></div><div class="kv-list" id="numberResult" style="margin-top:12px"></div></div></div>`;}
     function initNumberBase(){const input=$('#numberInput'),base=$('#numberBase'),status=$('#numberStatus'),result=$('#numberResult');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=()=>{try{let raw=input.value.trim().replace(/_/g,'');if(!raw)throw new Error('empty');let sign='';if(raw.startsWith('-')){sign='-';raw=raw.slice(1);}let radix=base.value==='auto'?10:Number(base.value);if(base.value==='auto'){if(/^0x/i.test(raw)){radix=16;raw=raw.slice(2);}else if(/^0b/i.test(raw)){radix=2;raw=raw.slice(2);}else if(/^0o/i.test(raw)){radix=8;raw=raw.slice(2);}}const patterns={2:/^[01]+$/,8:/^[0-7]+$/,10:/^\d+$/,16:/^[0-9a-f]+$/i};if(!patterns[radix].test(raw))throw new Error('digit');let n=BigInt(parseInt('0',10));const digits='0123456789abcdef';for(const ch of raw.toLowerCase()){n=n*BigInt(radix)+BigInt(digits.indexOf(ch));}if(sign)n=-n;const vals=[[t('decimal'),n.toString(10)],[t('hexadecimal'),`${n<0n?'-':''}${(n<0n?-n:n).toString(16).toUpperCase()}`],[t('binary'),`${n<0n?'-':''}${(n<0n?-n:n).toString(2)}`],[t('octal'),`${n<0n?'-':''}${(n<0n?-n:n).toString(8)}`]];result.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(k)}</div><div class="kv-value">${escapeHtml(v)}</div></div>`).join('');status.textContent='';status.className='status-line';}catch(e){status.textContent=t('integerOnly');status.className='status-line error';result.innerHTML='';}};const live=debounce(run);$('#numberConvert').onclick=run;input.addEventListener('input',live);base.addEventListener('change',live);run();}
@@ -1075,11 +1206,11 @@
       const stack = [{ indent: -1, node: root }];
       function ensureObject(container) {
         if (container.type === null) { container.type = 'object'; container.value = {}; }
-        if (container.type !== 'object') throw new Error('Mixed YAML structures are not supported.');
+        if (container.type !== 'object') throw new InputError(t('yamlMixed'));
       }
       function ensureArray(container) {
         if (container.type === null) { container.type = 'array'; container.value = []; }
-        if (container.type !== 'array') throw new Error('Mixed YAML structures are not supported.');
+        if (container.type !== 'array') throw new InputError(t('yamlMixed'));
       }
       lines.forEach(rawLine => {
         const indent = rawLine.match(/^\s*/)[0].length;
@@ -1108,7 +1239,7 @@
           return;
         }
         const idx = line.indexOf(':');
-        if (idx < 0) throw new Error('Unsupported YAML line: ' + line);
+        if (idx < 0) throw new InputError(t('yamlLine'));
         ensureObject(parent);
         const key = line.slice(0, idx).trim();
         const rest = line.slice(idx + 1).trim();
@@ -1173,7 +1304,7 @@
       const tokens = [];
       let i = 0;
       path = path.trim();
-      if (!path.startsWith('$')) throw new Error('JSONPath must start with $.');
+      if (!path.startsWith('$')) throw new InputError(t('pathStart'));
       i = 1;
       while (i < path.length) {
         const ch = path[i];
@@ -1181,23 +1312,23 @@
           i += 1;
           if (path[i] === '*') { tokens.push({ type: 'wildcard' }); i += 1; continue; }
           const m = path.slice(i).match(/^[A-Za-z_$][\w$]*/);
-          if (!m) throw new Error('Invalid property after dot.');
+          if (!m) throw new InputError(t('pathProperty'));
           tokens.push({ type: 'prop', value: m[0] });
           i += m[0].length;
           continue;
         }
         if (ch === '[') {
           const end = path.indexOf(']', i);
-          if (end < 0) throw new Error('Missing ].');
+          if (end < 0) throw new InputError(t('pathBracket'));
           const inner = path.slice(i + 1, end).trim();
           if (inner === '*') tokens.push({ type: 'wildcard' });
           else if (/^\d+$/.test(inner)) tokens.push({ type: 'index', value: Number(inner) });
           else if ((inner.startsWith('"') && inner.endsWith('"')) || (inner.startsWith("'") && inner.endsWith("'"))) tokens.push({ type: 'prop', value: inner.slice(1, -1) });
-          else throw new Error('Unsupported bracket notation.');
+          else throw new InputError(t('pathNotation'));
           i = end + 1;
           continue;
         }
-        throw new Error('Unexpected character in JSONPath.');
+        throw new InputError(t('pathCharacter'));
       }
       return tokens;
     }
@@ -1233,7 +1364,7 @@
     function hexToText(text) {
       const raw=text.trim();
       // Accept complete byte groups, optional 0x prefixes, and the documented separators only.
-      if(!/^(?:0x)?(?:[0-9a-f]{2})+(?:[\s,:-]+(?:0x)?(?:[0-9a-f]{2})+)*$/i.test(raw)) throw new Error(t('hexInvalid'));
+      if(!/^(?:0x)?(?:[0-9a-f]{2})+(?:[\s,:-]+(?:0x)?(?:[0-9a-f]{2})+)*$/i.test(raw)) throw new InputError(t('hexInvalid'));
       const clean=raw.replace(/0x/gi,'').replace(/[\s,:-]/g,'');
       const bytes=new Uint8Array(clean.match(/../g).map(x=>parseInt(x,16)));
       return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
@@ -1274,7 +1405,7 @@
     }
     function ipv4ToInt(ip) {
       const parts = ip.trim().split('.').map(Number);
-      if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) throw new Error('Invalid IPv4 address.');
+      if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) throw new InputError(t('invalidIPv4'));
       return ((parts[0] * 256 + parts[1]) * 256 + parts[2]) * 256 + parts[3];
     }
     function intToIpv4(num) {
@@ -1288,27 +1419,27 @@
       500:'Internal Server Error',501:'Not Implemented',502:'Bad Gateway',503:'Service Unavailable',504:'Gateway Timeout',505:'HTTP Version Not Supported',506:'Variant Also Negotiates',507:'Insufficient Storage',508:'Loop Detected',510:'Not Extended',511:'Network Authentication Required'
     };
 
-    function renderUnicode(){return `<div class="field-grid"><div class="field full"><label for="unicodeInput">Input</label><textarea class="textarea code" id="unicodeInput" spellcheck="false">こんにちは Browser Kitty 👋</textarea><div class="button-row"><button class="button primary" id="unicodeEncode" type="button">Escape</button><button class="button" id="unicodeDecode" type="button">Unescape</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="unicodeOutput"></div><div class="status-line" id="unicodeStatus"></div></div></div>`;}
+    function renderUnicode(){return `<div class="field-grid"><div class="field full"><label for="unicodeInput">${t('input')}</label><textarea class="textarea code" id="unicodeInput" spellcheck="false">こんにちは Browser Kitty 👋</textarea><div class="button-row"><button class="button primary" id="unicodeEncode" type="button">${t('escapeText')}</button><button class="button" id="unicodeDecode" type="button">${t('unescapeText')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="unicodeOutput"></div><div class="status-line" id="unicodeStatus"></div></div></div>`;}
     function initUnicode(){
       const input=$('#unicodeInput'),output=$('#unicodeOutput'),status=$('#unicodeStatus'),result=createConversionResult(input,output);
       if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}
       let action=/\\u(?:\{|[0-9a-f]{4})/i.test(input.value)?'decode':'encode';
-      const run=kind=>{live.cancel();action=kind;result.clear();try{const value=kind==='encode'?Array.from(input.value).map(ch=>{const cp=ch.codePointAt(0);return cp<=0xFFFF?`\\u${cp.toString(16).padStart(4,'0')}`:`\\u{${cp.toString(16)}}`;}).join(''):decodeUnicodeEscapes(input.value);result.set(value);status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';}};
+      const run=kind=>{live.cancel();action=kind;result.clear();try{const value=kind==='encode'?Array.from(input.value).map(ch=>{const cp=ch.codePointAt(0);return cp<=0xFFFF?`\\u${cp.toString(16).padStart(4,'0')}`:`\\u{${cp.toString(16)}}`;}).join(''):decodeUnicodeEscapes(input.value);result.set(value);status.textContent='';status.className='status-line';}catch(e){showInputError(status,e,'unicodeInvalid');}};
       const live=debounce(()=>run(action));$('#unicodeEncode').onclick=()=>run('encode');$('#unicodeDecode').onclick=()=>run('decode');
       input.addEventListener('input',()=>{result.clear();live();});run(action);
     }
 
-    function renderHex(){return `<div class="field-grid"><div class="field full"><label for="hexInput">Text or hex</label><textarea class="textarea code" id="hexInput" spellcheck="false">hello</textarea><div class="button-row"><button class="button primary" id="hexEncode" type="button">Text → Hex</button><button class="button" id="hexDecode" type="button">Hex → Text</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="hexOutput"></div><div class="status-line" id="hexStatus"></div></div></div>`;}
+    function renderHex(){return `<div class="field-grid"><div class="field full"><label for="hexInput">${t('hexInput')}</label><textarea class="textarea code" id="hexInput" spellcheck="false">hello</textarea><div class="button-row"><button class="button primary" id="hexEncode" type="button">${t('textToHex')}</button><button class="button" id="hexDecode" type="button">${t('hexToText')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="hexOutput"></div><div class="status-line" id="hexStatus"></div></div></div>`;}
     function initHex(){
       const input=$('#hexInput'),output=$('#hexOutput'),status=$('#hexStatus'),result=createConversionResult(input,output);
       if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}
       let action=/^(?:0x)?[0-9a-f]{2}(?:[\s,:-]+(?:0x)?[0-9a-f]{2})+$/i.test(input.value.trim())?'decode':'encode';
-      const run=kind=>{live.cancel();action=kind;result.clear();try{result.set(kind==='encode'?textToHex(input.value):hexToText(input.value));status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';}};
+      const run=kind=>{live.cancel();action=kind;result.clear();try{result.set(kind==='encode'?textToHex(input.value):hexToText(input.value));status.textContent='';status.className='status-line';}catch(e){showInputError(status,e,'invalidUtf8');}};
       const live=debounce(()=>run(action));$('#hexEncode').onclick=()=>run('encode');$('#hexDecode').onclick=()=>run('decode');
       input.addEventListener('input',()=>{result.clear();live();});run(action);
     }
 
-    function renderDataUri(){return `<div class="field-grid"><div class="field"><label for="dataUriMime">MIME type</label><input class="input code" id="dataUriMime" value="text/plain;charset=utf-8"></div><div class="field"><label for="dataUriMode">Mode</label><select class="select" id="dataUriMode"><option value="percent">Percent-encode text</option><option value="base64">Base64 payload</option></select></div><div class="field full"><label for="dataUriInput">Input</label><textarea class="textarea code" id="dataUriInput" spellcheck="false">Hello Browser Kitty</textarea><div class="button-row"><button class="button primary" id="dataUriEncode" type="button">Encode</button><button class="button" id="dataUriDecode" type="button">Decode</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="status-line" id="dataUriMetadata" aria-live="polite"></div><div class="output-box" id="dataUriOutput"></div><div class="status-line" id="dataUriStatus"></div></div></div>`;}
+    function renderDataUri(){return `<div class="field-grid"><div class="field"><label for="dataUriMime">${t('mimeType')}</label><input class="input code" id="dataUriMime" value="text/plain;charset=utf-8"></div><div class="field"><label for="dataUriMode">${t('mode')}</label><select class="select" id="dataUriMode"><option value="percent">${t('percentText')}</option><option value="base64">${t('base64Payload')}</option></select></div><div class="field full"><label for="dataUriInput">${t('input')}</label><textarea class="textarea code" id="dataUriInput" spellcheck="false">Hello Browser Kitty</textarea><div class="button-row"><button class="button primary" id="dataUriEncode" type="button">${t('encode')}</button><button class="button" id="dataUriDecode" type="button">${t('decode')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="status-line" id="dataUriMetadata" aria-live="polite"></div><div class="output-box" id="dataUriOutput"></div><div class="status-line" id="dataUriStatus"></div></div></div>`;}
     function initDataUri(){
       const input=$('#dataUriInput'),mime=$('#dataUriMime'),mode=$('#dataUriMode'),output=$('#dataUriOutput'),status=$('#dataUriStatus'),metadata=$('#dataUriMetadata');
       const result=createConversionResult(input,output,()=>{metadata.textContent='';});
@@ -1318,86 +1449,134 @@
       const run=kind=>{live.cancel();action=kind;clear();try{
         if(kind==='encode')result.set(mode.value==='base64'?`data:${mime.value};base64,${utf8ToBase64(input.value)}`:`data:${mime.value},${encodeURIComponent(input.value)}`);
         else{
-          const m=input.value.trim().match(/^data:([^,]*?),(.*)$/is);if(!m)throw new Error(t('dataUriInvalid'));
-          const meta=m[1],payload=m[2],isBase64=/;base64$/i.test(meta);
-          const decoded=isBase64?base64ToUtf8(payload):decodeURIComponent(payload);
-          const decodedMime=meta.replace(/;base64$/i,'')||'text/plain;charset=US-ASCII';
-          result.set(decoded);metadata.textContent=`MIME: ${decodedMime}`;mime.value=decodedMime;mode.value=isBase64?'base64':'percent';
+          const decoded=decodeDataUri(input.value);
+          result.set(decoded.text);
+          metadata.textContent=t('dataUriMetadata',{mime:decoded.mime});
+          mime.value=decoded.mime;
+          mode.value=decoded.mode;
         }
         status.textContent='';status.className='status-line';
-      }catch(e){clear();status.textContent=String(e.message||e);status.className='status-line error';}};
+      }catch(e){clear();showInputError(status,e,'dataUriInvalid');}};
       const live=debounce(()=>run(action)),changed=()=>{clear();live();};
       $('#dataUriEncode').onclick=()=>run('encode');$('#dataUriDecode').onclick=()=>run('decode');
       input.addEventListener('input',changed);mime.addEventListener('input',changed);mode.addEventListener('change',changed);run(action);
     }
 
-    function renderYaml(){return `<div class="field-grid"><div class="field full"><label for="yamlInput">JSON or YAML</label><textarea class="textarea code" id="yamlInput" spellcheck="false">{"name":"kitty","items":[1,2,3]}</textarea><div class="button-row"><button class="button primary" id="yamlToYaml" type="button">JSON → YAML</button><button class="button" id="yamlToJson" type="button">YAML → JSON</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="yamlOutput"></div><div class="notice warning">YAML parsing supports a simple subset: objects, arrays, numbers, booleans, null, and quoted strings.</div><div class="status-line" id="yamlStatus"></div></div></div>`;}
-    function initYaml(){const input=$('#yamlInput'),output=$('#yamlOutput'),status=$('#yamlStatus');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}$('#yamlToYaml').onclick=()=>{try{output.textContent=jsonToYaml(JSON.parse(input.value));status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';}};$('#yamlToJson').onclick=()=>{try{output.textContent=safeJson(parseYamlSubset(input.value));status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';}};setupCopyButton(()=>output.textContent,()=>swapInputOutput($('#yamlInput'),$('#yamlOutput')));}
+    function renderYaml(){return `<div class="field-grid"><div class="field full"><label for="yamlInput">${t('yamlInput')}</label><textarea class="textarea code" id="yamlInput" spellcheck="false">{"name":"kitty","items":[1,2,3]}</textarea><div class="button-row"><button class="button primary" id="yamlToYaml" type="button">${t('toYaml')}</button><button class="button" id="yamlToJson" type="button">${t('yamlToJson')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="yamlOutput"></div><div class="notice warning">${t('yamlNote')}</div><div class="status-line" id="yamlStatus"></div></div></div>`;}
+    function initYaml(){const input=$('#yamlInput'),output=$('#yamlOutput'),status=$('#yamlStatus');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}$('#yamlToYaml').onclick=()=>{try{output.textContent=jsonToYaml(parseJsonInput(input.value));status.textContent='';status.className='status-line';}catch(e){output.textContent='';showInputError(status,e);}};$('#yamlToJson').onclick=()=>{try{output.textContent=safeJson(parseYamlSubset(input.value));status.textContent='';status.className='status-line';}catch(e){output.textContent='';showInputError(status,e);}};setupCopyButton(()=>output.textContent,()=>swapInputOutput($('#yamlInput'),$('#yamlOutput')));}
 
-    function renderCsv(){return `<div class="field-grid"><div class="field full"><label for="csvInput">CSV or JSON array</label><textarea class="textarea code" id="csvInput" spellcheck="false">name,age\nAlice,20\nBob,21</textarea><div class="button-row"><button class="button primary" id="csvToJson" type="button">CSV → JSON</button><button class="button" id="csvToCsv" type="button">JSON → CSV</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="csvOutput"></div><div class="status-line" id="csvStatus"></div></div></div>`;}
+    function renderCsv(){return `<div class="field-grid"><div class="field full"><label for="csvInput">${t('csvInput')}</label><textarea class="textarea code" id="csvInput" spellcheck="false">name,age\nAlice,20\nBob,21</textarea><div class="button-row"><button class="button primary" id="csvToJson" type="button">${t('csvToJson')}</button><button class="button" id="csvToCsv" type="button">${t('toCsv')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="csvOutput"></div><div class="status-line" id="csvStatus"></div></div></div>`;}
     function initCsv(){
       const input=$('#csvInput'),output=$('#csvOutput'),status=$('#csvStatus'),result=createConversionResult(input,output);
       if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}
       const run=convert=>{
         result.clear();
         try{result.set(convert());status.textContent='';status.className='status-line';}
-        catch(e){status.textContent=String(e.message||e);status.className='status-line error';}
+        catch(e){showInputError(status,e);}
       };
       $('#csvToJson').onclick=()=>run(()=>{
-        const rows=parseCsv(input.value);if(!rows.length)throw new Error('No CSV rows found.');
+        const rows=parseCsv(input.value);if(!rows.length)throw new InputError(t('csvEmpty'));
         const [header,...body]=rows;
         return safeJson(body.map(row=>Object.fromEntries(header.map((key,i)=>[key,row[i] ?? '']))));
       });
       $('#csvToCsv').onclick=()=>run(()=>{
-        const data=JSON.parse(input.value);if(!Array.isArray(data))throw new Error('Enter a JSON array of objects.');
+        const data=parseJsonInput(input.value);if(!Array.isArray(data))throw new InputError(t('csvArray'));
         const keys=[...new Set(data.flatMap(item=>Object.keys(item||{})))];
         return stringifyCsv([keys,...data.map(item=>keys.map(key=>item?.[key] ?? ''))]);
       });
       input.addEventListener('input',()=>{result.clear();status.textContent='';status.className='status-line';});
     }
-    function renderJsonDiff(){return `<div class="field-grid two"><div class="field"><label for="jsonDiffLeft">Left JSON</label><textarea class="textarea code" id="jsonDiffLeft" spellcheck="false">{"name":"kitty","age":2}</textarea></div><div class="field"><label for="jsonDiffRight">Right JSON</label><textarea class="textarea code" id="jsonDiffRight" spellcheck="false">{"name":"kitty","age":3,"likes":["fish"]}</textarea></div><div class="field full"><div class="button-row"><button class="button primary" id="jsonDiffRun" type="button">Compare</button></div><div class="status-line" id="jsonDiffStatus"></div><div class="match-list" id="jsonDiffOutput"></div></div></div>`;}
-    function initJsonDiff(){const left=$('#jsonDiffLeft'),right=$('#jsonDiffRight'),status=$('#jsonDiffStatus'),output=$('#jsonDiffOutput');$('#jsonDiffRun').onclick=()=>{try{const changes=flattenJsonDiff(JSON.parse(left.value),JSON.parse(right.value));output.innerHTML=changes.length?changes.map(change=>`<div class="match-item"><strong>${change.type}</strong> ${escapeHtml(change.path)}${change.type==='~'?`<br>${escapeHtml(change.before)} → ${escapeHtml(change.after)}`:change.type==='+'?`<br>${escapeHtml(change.after)}`:`<br>${escapeHtml(change.before)}`}</div>`).join(''):`<div class="match-item">No differences</div>`;status.textContent=`${changes.length} change(s)`;status.className='status-line ok';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';output.innerHTML='';}};$('#jsonDiffRun').click();}
+    function renderJsonDiff(){return `<div class="field-grid two"><div class="field"><label for="jsonDiffLeft">${t('leftJson')}</label><textarea class="textarea code" id="jsonDiffLeft" spellcheck="false">{"name":"kitty","age":2}</textarea></div><div class="field"><label for="jsonDiffRight">${t('rightJson')}</label><textarea class="textarea code" id="jsonDiffRight" spellcheck="false">{"name":"kitty","age":3,"likes":["fish"]}</textarea></div><div class="field full"><div class="button-row"><button class="button primary" id="jsonDiffRun" type="button">${t('compare')}</button></div><div class="status-line" id="jsonDiffStatus"></div><div class="match-list" id="jsonDiffOutput"></div></div></div>`;}
+    function initJsonDiff(){const left=$('#jsonDiffLeft'),right=$('#jsonDiffRight'),status=$('#jsonDiffStatus'),output=$('#jsonDiffOutput');$('#jsonDiffRun').onclick=()=>{try{const changes=flattenJsonDiff(parseJsonInput(left.value),parseJsonInput(right.value));output.innerHTML=changes.length?changes.map(change=>`<div class="match-item"><strong>${change.type}</strong> ${escapeHtml(change.path)}${change.type==='~'?`<br>${escapeHtml(change.before)} → ${escapeHtml(change.after)}`:change.type==='+'?`<br>${escapeHtml(change.after)}`:`<br>${escapeHtml(change.before)}`}</div>`).join(''):`<div class="match-item">${t('noDifferences')}</div>`;status.textContent=t('changeCount',{n:changes.length});status.className='status-line ok';}catch(e){showInputError(status,e);output.innerHTML='';}};$('#jsonDiffRun').click();}
 
-    function renderJsonPath(){return `<div class="field-grid"><div class="field full"><label for="jsonPathInput">JSON</label><textarea class="textarea code" id="jsonPathInput" spellcheck="false">{"users":[{"name":"Alice"},{"name":"Bob"}]}</textarea></div><div class="field"><label for="jsonPathExpr">JSONPath</label><input class="input code" id="jsonPathExpr" value="$.users[*].name"></div><div class="field" style="align-self:end"><div class="button-row"><button class="button primary" id="jsonPathRun" type="button">Query</button></div></div><div class="field full"><div class="status-line" id="jsonPathStatus"></div><div class="match-list" id="jsonPathOutput"></div></div></div>`;}
-    function initJsonPath(){const input=$('#jsonPathInput'),expr=$('#jsonPathExpr'),status=$('#jsonPathStatus'),output=$('#jsonPathOutput');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}$('#jsonPathRun').onclick=()=>{try{const matches=evaluateJsonPath(JSON.parse(input.value), expr.value);output.innerHTML=matches.length?matches.map(match=>`<div class="match-item"><strong>${escapeHtml(match.path)}</strong><br>${escapeHtml(typeof match.value==='string'?match.value:safeJson(match.value))}</div>`).join(''):`<div class="match-item">No matches</div>`;status.textContent=`${matches.length} match(es)`;status.className='status-line ok';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';output.innerHTML='';}};$('#jsonPathRun').click();}
+    function renderJsonPath(){return `<div class="field-grid"><div class="field full"><label for="jsonPathInput">JSON</label><textarea class="textarea code" id="jsonPathInput" spellcheck="false">{"users":[{"name":"Alice"},{"name":"Bob"}]}</textarea></div><div class="field"><label for="jsonPathExpr">JSONPath</label><input class="input code" id="jsonPathExpr" value="$.users[*].name"></div><div class="field" style="align-self:end"><div class="button-row"><button class="button primary" id="jsonPathRun" type="button">${t('runQuery')}</button></div></div><div class="field full"><div class="status-line" id="jsonPathStatus"></div><div class="match-list" id="jsonPathOutput"></div></div></div>`;}
+    function initJsonPath(){const input=$('#jsonPathInput'),expr=$('#jsonPathExpr'),status=$('#jsonPathStatus'),output=$('#jsonPathOutput');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}$('#jsonPathRun').onclick=()=>{try{const matches=evaluateJsonPath(parseJsonInput(input.value), expr.value);output.innerHTML=matches.length?matches.map(match=>`<div class="match-item"><strong>${escapeHtml(match.path)}</strong><br>${escapeHtml(typeof match.value==='string'?match.value:safeJson(match.value))}</div>`).join(''):`<div class="match-item">${t('noMatches')}</div>`;status.textContent=t('matchCount',{n:matches.length});status.className='status-line ok';}catch(e){showInputError(status,e);output.innerHTML='';}};$('#jsonPathRun').click();}
 
-    function renderSortLines(){return `<div class="field-grid"><div class="field full"><label for="sortLinesInput">Lines</label><textarea class="textarea code" id="sortLinesInput" spellcheck="false">banana\napple\norange</textarea><div class="button-row"><button class="button primary" id="sortLinesAsc" type="button">Sort A → Z</button><button class="button" id="sortLinesDesc" type="button">Sort Z → A</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="sortLinesOutput"></div></div></div>`;}
+    function renderSortLines(){return `<div class="field-grid"><div class="field full"><label for="sortLinesInput">${t('lines')}</label><textarea class="textarea code" id="sortLinesInput" spellcheck="false">banana\napple\norange</textarea><div class="button-row"><button class="button primary" id="sortLinesAsc" type="button">${t('sortAscending')}</button><button class="button" id="sortLinesDesc" type="button">${t('sortDescending')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="sortLinesOutput"></div></div></div>`;}
     function initSortLines(){const input=$('#sortLinesInput'),output=$('#sortLinesOutput');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=desc=>{const lines=input.value.split(/\r?\n/);lines.sort((a,b)=>a.localeCompare(b, language));if(desc)lines.reverse();output.textContent=lines.join('\n');};$('#sortLinesAsc').onclick=()=>run(false);$('#sortLinesDesc').onclick=()=>run(true);run(false);setupCopyButton(()=>output.textContent,()=>swapInputOutput($('#sortLinesInput'),$('#sortLinesOutput')));}
 
-    function renderDeduplicate(){return `<div class="field-grid"><div class="field full"><label for="dedupeInput">Lines</label><textarea class="textarea code" id="dedupeInput" spellcheck="false">apple\nbanana\napple</textarea><div class="button-row"><button class="button primary" id="dedupeRun" type="button">Remove duplicates</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="dedupeOutput"></div></div></div>`;}
+    function renderDeduplicate(){return `<div class="field-grid"><div class="field full"><label for="dedupeInput">${t('lines')}</label><textarea class="textarea code" id="dedupeInput" spellcheck="false">apple\nbanana\napple</textarea><div class="button-row"><button class="button primary" id="dedupeRun" type="button">${t('removeDuplicates')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="dedupeOutput"></div></div></div>`;}
     function initDeduplicate(){const input=$('#dedupeInput'),output=$('#dedupeOutput');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=()=>{output.textContent=[...new Set(input.value.split(/\r?\n/))].join('\n');};$('#dedupeRun').onclick=run;run();setupCopyButton(()=>output.textContent,()=>swapInputOutput($('#dedupeInput'),$('#dedupeOutput')));}
 
-    function renderEscape(){return `<div class="field-grid"><div class="field"><label for="escapeMode">Mode</label><select class="select" id="escapeMode"><option value="json">JSON string escape</option><option value="json-decode">JSON string unescape</option><option value="regex">Regex escape</option></select></div><div class="field full"><label for="escapeInput">Input</label><textarea class="textarea code" id="escapeInput" spellcheck="false">hello.*(world)</textarea><div class="button-row"><button class="button primary" id="escapeRun" type="button">Convert</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="escapeOutput"></div><div class="status-line" id="escapeStatus"></div></div></div>`;}
+    function renderEscape(){return `<div class="field-grid"><div class="field"><label for="escapeMode">${t('mode')}</label><select class="select" id="escapeMode"><option value="json">${t('jsonEscape')}</option><option value="json-decode">${t('jsonUnescape')}</option><option value="regex">${t('regexEscape')}</option></select></div><div class="field full"><label for="escapeInput">${t('input')}</label><textarea class="textarea code" id="escapeInput" spellcheck="false">hello.*(world)</textarea><div class="button-row"><button class="button primary" id="escapeRun" type="button">${t('convert')}</button></div>${copyResultHeader(t('result'),{swap:true})}<div class="output-box" id="escapeOutput"></div><div class="status-line" id="escapeStatus"></div></div></div>`;}
     function initEscape(){
       const mode=$('#escapeMode'),input=$('#escapeInput'),output=$('#escapeOutput'),status=$('#escapeStatus'),result=createConversionResult(input,output);
       if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}
-      const run=()=>{live.cancel();result.clear();try{let value;if(mode.value==='json')value=JSON.stringify(input.value);else if(mode.value==='json-decode'){value=JSON.parse(input.value);if(typeof value!=='string')throw new Error(t('jsonStringOnly'));}else value=input.value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');result.set(value);status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';}};
+      const run=()=>{live.cancel();result.clear();try{let value;if(mode.value==='json')value=JSON.stringify(input.value);else if(mode.value==='json-decode'){value=parseJsonInput(input.value);if(typeof value!=='string')throw new InputError(t('jsonStringOnly'));}else value=input.value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');result.set(value);status.textContent='';status.className='status-line';}catch(e){showInputError(status,e);}};
       const live=debounce(run),changed=()=>{result.clear();live();};$('#escapeRun').onclick=run;
       input.addEventListener('input',changed);mode.addEventListener('change',changed);run();
     }
 
-    function renderIso8601(){return `<div class="field-grid"><div class="field full"><label for="isoInput">Date / time</label><input class="input code" id="isoInput" value="2026-08-20T12:34:56+09:00"></div><div class="field full"><div class="button-row"><button class="button primary" id="isoRun" type="button">Normalize</button></div><div class="status-line" id="isoStatus"></div><div class="kv-list" id="isoOutput"></div></div></div>`;}
-    function initIso8601(){const input=$('#isoInput'),status=$('#isoStatus'),output=$('#isoOutput');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=()=>{const date=parseDateInput(input.value);if(!date||Number.isNaN(date.getTime())){status.textContent='Could not parse the input.';status.className='status-line error';output.innerHTML='';return;}const tz = -date.getTimezoneOffset();const sign=tz>=0?'+':'-';const hh=String(Math.floor(Math.abs(tz)/60)).padStart(2,'0');const mm=String(Math.abs(tz)%60).padStart(2,'0');const localIso=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}:${String(date.getSeconds()).padStart(2,'0')}${sign}${hh}:${mm}`;const vals=[['ISO 8601 (UTC)', date.toISOString()],['ISO 8601 (local offset)', localIso],['UNIX seconds', Math.floor(date.getTime()/1000)],['UNIX milliseconds', date.getTime()]];output.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(String(k))}</div><div class="kv-value">${escapeHtml(String(v))}</div></div>`).join('');status.textContent='';status.className='status-line';};const live=debounce(run);$('#isoRun').onclick=run;input.addEventListener('input',live);run();}
+    function renderIso8601(){return `<div class="field-grid"><div class="field full"><label for="isoInput">${t('dateTime')}</label><input class="input code" id="isoInput" value="2026-08-20T12:34:56+09:00"></div><div class="field full"><div class="button-row"><button class="button primary" id="isoRun" type="button">${t('normalize')}</button></div><div class="status-line" id="isoStatus"></div><div class="kv-list" id="isoOutput"></div></div></div>`;}
+    function initIso8601(){const input=$('#isoInput'),status=$('#isoStatus'),output=$('#isoOutput');if(pendingSeed){input.value=pendingSeed;pendingSeed=null;}const run=()=>{const date=parseDateInput(input.value);if(!date||Number.isNaN(date.getTime())){status.textContent=t('invalidDate');status.className='status-line error';output.innerHTML='';return;}const tz = -date.getTimezoneOffset();const sign=tz>=0?'+':'-';const hh=String(Math.floor(Math.abs(tz)/60)).padStart(2,'0');const mm=String(Math.abs(tz)%60).padStart(2,'0');const localIso=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}:${String(date.getSeconds()).padStart(2,'0')}${sign}${hh}:${mm}`;const vals=[['ISO 8601 (UTC)', date.toISOString()],[t('isoLocal'), localIso],[t('unixSeconds'), Math.floor(date.getTime()/1000)],[t('unixMilliseconds'), date.getTime()]];output.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(String(k))}</div><div class="kv-value">${escapeHtml(String(v))}</div></div>`).join('');status.textContent='';status.className='status-line';};const live=debounce(run);$('#isoRun').onclick=run;input.addEventListener('input',live);run();}
 
-    function renderDateDiff(){return `<div class="field-grid"><div class="field"><label for="dateDiffStart">Start</label><input class="input code" id="dateDiffStart" value="2026-01-01T00:00:00Z"></div><div class="field"><label for="dateDiffEnd">End</label><input class="input code" id="dateDiffEnd" value="2026-12-31T00:00:00Z"></div><div class="field full"><div class="button-row"><button class="button primary" id="dateDiffRun" type="button">Calculate</button></div><div class="status-line" id="dateDiffStatus"></div><div class="kv-list" id="dateDiffOutput"></div></div></div>`;}
-    function initDateDiff(){const start=$('#dateDiffStart'),end=$('#dateDiffEnd'),status=$('#dateDiffStatus'),output=$('#dateDiffOutput');const run=()=>{const a=parseDateInput(start.value),b=parseDateInput(end.value);if(!a||!b||Number.isNaN(a)||Number.isNaN(b)){status.textContent='Enter two valid dates.';status.className='status-line error';output.innerHTML='';return;}const ms=b.getTime()-a.getTime();const vals=[['Milliseconds', ms],['Seconds', (ms/1000).toFixed(3)],['Minutes', (ms/60000).toFixed(3)],['Hours', (ms/3600000).toFixed(3)],['Days', (ms/86400000).toFixed(3)],['Weeks', (ms/604800000).toFixed(3)]];output.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(String(k))}</div><div class="kv-value">${escapeHtml(String(v))}</div></div>`).join('');status.textContent=ms>=0?'End is after start.':'End is before start.';status.className='status-line ok';};$('#dateDiffRun').onclick=run;run();}
+    function renderDateDiff(){return `<div class="field-grid"><div class="field"><label for="dateDiffStart">${t('startDate')}</label><input class="input code" id="dateDiffStart" value="2026-01-01T00:00:00Z"></div><div class="field"><label for="dateDiffEnd">${t('endDate')}</label><input class="input code" id="dateDiffEnd" value="2026-12-31T00:00:00Z"></div><div class="field full"><div class="button-row"><button class="button primary" id="dateDiffRun" type="button">${t('calculate')}</button></div><div class="status-line" id="dateDiffStatus"></div><div class="kv-list" id="dateDiffOutput"></div></div></div>`;}
+    function initDateDiff() {
+      const start=$('#dateDiffStart'),end=$('#dateDiffEnd'),status=$('#dateDiffStatus'),output=$('#dateDiffOutput');
+      const run=()=>{
+        const a=parseDateInput(start.value),b=parseDateInput(end.value);
+        if(!a||!b||Number.isNaN(a.getTime())||Number.isNaN(b.getTime())) {
+          status.textContent=t('invalidDates');
+          status.className='status-line error';
+          output.innerHTML='';
+          return;
+        }
+        const ms=b.getTime()-a.getTime();
+        const vals=[
+          [t('milliseconds'),ms], [t('seconds'),(ms/1000).toFixed(3)],
+          [t('minutes'),(ms/60000).toFixed(3)], [t('hours'),(ms/3600000).toFixed(3)],
+          [t('days'),(ms/86400000).toFixed(3)], [t('weeks'),(ms/604800000).toFixed(3)]
+        ];
+        output.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(k)}</div><div class="kv-value">${escapeHtml(v)}</div></div>`).join('');
+        status.textContent=t(ms>0?'endAfter':ms<0?'endBefore':'sameDate');
+        status.className='status-line ok';
+      };
+      $('#dateDiffRun').onclick=run;
+      run();
+    }
 
-    function renderHmac(){return `<div class="field-grid"><div class="field"><label for="hmacAlgorithm">Algorithm</label><select class="select" id="hmacAlgorithm"><option>SHA-256</option><option>SHA-512</option></select></div><div class="field"><label for="hmacKey">Secret key</label><input class="input code" id="hmacKey" value="secret"></div><div class="field full"><label for="hmacInput">Message</label><textarea class="textarea code" id="hmacInput" spellcheck="false">hello</textarea><div class="button-row"><button class="button primary" id="hmacRun" type="button">Calculate</button></div>${copyResultHeader()}<div class="output-box" id="hmacOutput"></div><div class="status-line" id="hmacStatus"></div></div></div>`;}
-    function initHmac(){const alg=$('#hmacAlgorithm'),key=$('#hmacKey'),input=$('#hmacInput'),output=$('#hmacOutput'),status=$('#hmacStatus');const run=async()=>{try{if(!crypto.subtle)throw new Error('Web Crypto API is unavailable in this context.');const cryptoKey=await crypto.subtle.importKey('raw',new TextEncoder().encode(key.value),{name:'HMAC',hash:{name:alg.value}},false,['sign']);const sig=await crypto.subtle.sign('HMAC',cryptoKey,new TextEncoder().encode(input.value));output.textContent=[...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,'0')).join('');status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';}};$('#hmacRun').onclick=run;run();setupCopyButton(()=>output.textContent);}
+    function renderHmac(){return `<div class="field-grid"><div class="field"><label for="hmacAlgorithm">${t('hashAlgorithm')}</label><select class="select" id="hmacAlgorithm"><option>SHA-256</option><option>SHA-512</option></select></div><div class="field"><label for="hmacKey">${t('secretKey')}</label><input class="input code" id="hmacKey" value="secret"></div><div class="field full"><label for="hmacInput">${t('message')}</label><textarea class="textarea code" id="hmacInput" spellcheck="false">hello</textarea><div class="button-row"><button class="button primary" id="hmacRun" type="button">${t('calculate')}</button></div>${copyResultHeader()}<div class="output-box" id="hmacOutput"></div><div class="status-line" id="hmacStatus"></div></div></div>`;}
+    function initHmac(){const alg=$('#hmacAlgorithm'),key=$('#hmacKey'),input=$('#hmacInput'),output=$('#hmacOutput'),status=$('#hmacStatus');const run=async()=>{try{if(!crypto.subtle)throw new InputError(t('hashUnavailable'));if(!key.value)throw new InputError(t('keyRequired'));const cryptoKey=await crypto.subtle.importKey('raw',new TextEncoder().encode(key.value),{name:'HMAC',hash:{name:alg.value}},false,['sign']);const sig=await crypto.subtle.sign('HMAC',cryptoKey,new TextEncoder().encode(input.value));output.textContent=[...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,'0')).join('');status.textContent='';status.className='status-line';}catch(e){output.textContent='';showInputError(status,e,'hmacFailed');}};$('#hmacRun').onclick=run;run();setupCopyButton(()=>output.textContent);}
 
-    function renderHttpStatus(){return `<div class="field-grid"><div class="field"><label for="httpStatusInput">Code or search</label><input class="input code" id="httpStatusInput" value="429"></div><div class="field" style="align-self:end"><div class="button-row"><button class="button primary" id="httpStatusRun" type="button">Search</button></div></div><div class="field full"><div class="status-line" id="httpStatusStatus"></div><div class="match-list" id="httpStatusOutput"></div></div></div>`;}
-    function initHttpStatus(){const input=$('#httpStatusInput'),status=$('#httpStatusStatus'),output=$('#httpStatusOutput');const run=()=>{const q=input.value.trim().toLowerCase();const items=Object.entries(HTTP_STATUS_MAP).filter(([code,text])=>code.includes(q)||text.toLowerCase().includes(q));output.innerHTML=items.length?items.map(([code,text])=>`<div class="match-item"><strong>${code}</strong> ${escapeHtml(text)}</div>`).join(''):`<div class="match-item">No matching HTTP status found.</div>`;status.textContent=`${items.length} match(es)`;status.className='status-line';};$('#httpStatusRun').onclick=run;run();}
+    function renderHttpStatus(){return `<div class="field-grid"><div class="field"><label for="httpStatusInput">${t('httpSearch')}</label><input class="input code" id="httpStatusInput" value="429"></div><div class="field" style="align-self:end"><div class="button-row"><button class="button primary" id="httpStatusRun" type="button">${t('search')}</button></div></div><div class="field full"><div class="status-line" id="httpStatusStatus"></div><div class="match-list" id="httpStatusOutput"></div></div></div>`;}
+    function initHttpStatus(){const input=$('#httpStatusInput'),status=$('#httpStatusStatus'),output=$('#httpStatusOutput');const run=()=>{const q=input.value.trim().toLowerCase();const items=Object.entries(HTTP_STATUS_MAP).filter(([code,text])=>code.includes(q)||text.toLowerCase().includes(q));output.innerHTML=items.length?items.map(([code,text])=>`<div class="match-item"><strong>${code}</strong> ${escapeHtml(text)}</div>`).join(''):`<div class="match-item">${t('httpNoMatch')}</div>`;status.textContent=t('matchCount',{n:items.length});status.className='status-line';};$('#httpStatusRun').onclick=run;run();}
 
-    function renderCidr(){return `<div class="field-grid"><div class="field full"><label for="cidrInput">IPv4 / CIDR</label><input class="input code" id="cidrInput" value="192.168.1.10/24"></div><div class="field full"><div class="button-row"><button class="button primary" id="cidrRun" type="button">Calculate</button></div><div class="status-line" id="cidrStatus"></div><div class="kv-list" id="cidrOutput"></div></div></div>`;}
-    function initCidr(){const input=$('#cidrInput'),status=$('#cidrStatus'),output=$('#cidrOutput');const run=()=>{try{const m=input.value.trim().match(/^([^/]+)\/(\d{1,2})$/);if(!m)throw new Error('Enter IPv4/prefix, for example 192.168.1.10/24');const ip=ipv4ToInt(m[1]);const prefix=Number(m[2]);if(prefix<0||prefix>32)throw new Error('Prefix must be between 0 and 32.');const mask=prefix===0?0:(0xFFFFFFFF << (32-prefix)) >>> 0;const network=ip & mask;const broadcast=(network | (~mask >>> 0)) >>> 0;const first=prefix>=31?network:network+1;const last=prefix>=31?broadcast:broadcast-1;const hosts=prefix===32?1:prefix===31?2:Math.max(0,2**(32-prefix)-2);const vals=[['Network',intToIpv4(network)],['Netmask',intToIpv4(mask)],['Broadcast',intToIpv4(broadcast)],['First host',intToIpv4(first >>> 0)],['Last host',intToIpv4(last >>> 0)],['Host count',hosts]];output.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(String(k))}</div><div class="kv-value">${escapeHtml(String(v))}</div></div>`).join('');status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';output.innerHTML='';}};const live=debounce(run);$('#cidrRun').onclick=run;input.addEventListener('input',live);run();}
+    function renderCidr(){return `<div class="field-grid"><div class="field full"><label for="cidrInput">${t('cidrInput')}</label><input class="input code" id="cidrInput" value="192.168.1.10/24"></div><div class="field full"><div class="button-row"><button class="button primary" id="cidrRun" type="button">${t('calculate')}</button></div><div class="status-line" id="cidrStatus"></div><div class="kv-list" id="cidrOutput"></div></div></div>`;}
+    function initCidr(){const input=$('#cidrInput'),status=$('#cidrStatus'),output=$('#cidrOutput');const run=()=>{try{const m=input.value.trim().match(/^([^/]+)\/(\d{1,2})$/);if(!m)throw new InputError(t('cidrInvalid'));const ip=ipv4ToInt(m[1]);const prefix=Number(m[2]);if(prefix<0||prefix>32)throw new InputError(t('invalidPrefix'));const mask=prefix===0?0:(0xFFFFFFFF << (32-prefix)) >>> 0;const network=ip & mask;const broadcast=(network | (~mask >>> 0)) >>> 0;const first=prefix>=31?network:network+1;const last=prefix>=31?broadcast:broadcast-1;const hosts=prefix===32?1:prefix===31?2:Math.max(0,2**(32-prefix)-2);const vals=[[t('network'),intToIpv4(network)],[t('netmask'),intToIpv4(mask)],[t('broadcast'),intToIpv4(broadcast)],[t('firstHost'),intToIpv4(first >>> 0)],[t('lastHost'),intToIpv4(last >>> 0)],[t('hostCount'),hosts]];output.innerHTML=vals.map(([k,v])=>`<div class="kv-row"><div class="kv-key">${escapeHtml(String(k))}</div><div class="kv-value">${escapeHtml(String(v))}</div></div>`).join('');status.textContent='';status.className='status-line';}catch(e){showInputError(status,e,'cidrInvalid');output.innerHTML='';}};const live=debounce(run);$('#cidrRun').onclick=run;input.addEventListener('input',live);run();}
 
-    function renderColor(){return `<div class="field-grid"><div class="field"><label for="colorInput">Color</label><input class="input code" id="colorInput" value="#16624f"></div><div class="field" style="align-self:end"><div class="button-row"><button class="button primary" id="colorRun" type="button">Convert</button></div></div><div class="field full"><div class="status-line" id="colorStatus"></div><div class="metric-grid"><div class="metric" style="display:flex;align-items:center;justify-content:center"><div id="colorPreview" style="width:100%;height:52px;border-radius:10px;border:1px solid var(--line)"></div></div><div class="metric"><span class="metric-value" id="colorHex">—</span><span class="metric-label">HEX</span></div><div class="metric"><span class="metric-value" id="colorRgb">—</span><span class="metric-label">RGB</span></div><div class="metric"><span class="metric-value" id="colorHsl">—</span><span class="metric-label">HSL</span></div></div></div></div>`;}
-    function initColor(){const input=$('#colorInput'),status=$('#colorStatus');const run=()=>{try{let rgb=parseHexColor(input.value)||parseRgbString(input.value);if(!rgb){const m=input.value.trim().match(/^hsl\((\d+),\s*(\d+)%?,\s*(\d+)%?\)$/i);if(m)rgb=hslToRgb({h:Number(m[1]),s:Number(m[2]),l:Number(m[3])});}if(!rgb)throw new Error('Enter a HEX, RGB, or HSL color.');const hsl=rgbToHsl(rgb);$('#colorPreview').style.background=rgbToHex(rgb);$('#colorHex').textContent=rgbToHex(rgb);$('#colorRgb').textContent=`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;$('#colorHsl').textContent=`hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;status.textContent='';status.className='status-line';}catch(e){status.textContent=String(e.message||e);status.className='status-line error';}};const live=debounce(run);$('#colorRun').onclick=run;input.addEventListener('input',live);run();}
+    function renderColor(){return `<div class="field-grid"><div class="field"><label for="colorInput">${t('color')}</label><input class="input code" id="colorInput" value="#16624f"></div><div class="field" style="align-self:end"><div class="button-row"><button class="button primary" id="colorRun" type="button">${t('convert')}</button></div></div><div class="field full"><div class="status-line" id="colorStatus"></div><div class="metric-grid"><div class="metric" style="display:flex;align-items:center;justify-content:center"><div id="colorPreview" style="width:100%;height:52px;border-radius:10px;border:1px solid var(--line)"></div></div><div class="metric"><span class="metric-value" id="colorHex">—</span><span class="metric-label">HEX</span></div><div class="metric"><span class="metric-value" id="colorRgb">—</span><span class="metric-label">RGB</span></div><div class="metric"><span class="metric-value" id="colorHsl">—</span><span class="metric-label">HSL</span></div></div></div></div>`;}
+    function initColor() {
+      const input=$('#colorInput'),status=$('#colorStatus');
+      const run=()=>{
+        let rgb=parseHexColor(input.value)||parseRgbString(input.value);
+        if(!rgb) {
+          const m=input.value.trim().match(/^hsl\((\d+),\s*(\d+)%?,\s*(\d+)%?\)$/i);
+          if(m) rgb=hslToRgb({h:Number(m[1]),s:Number(m[2]),l:Number(m[3])});
+        }
+        if(!rgb) {
+          $('#colorPreview').style.background='';
+          for(const field of ['#colorHex','#colorRgb','#colorHsl']) $(field).textContent='—';
+          status.textContent=t('invalidColor');
+          status.className='status-line error';
+          return;
+        }
+        const hsl=rgbToHsl(rgb),hex=rgbToHex(rgb);
+        $('#colorPreview').style.background=hex;
+        $('#colorHex').textContent=hex;
+        $('#colorRgb').textContent=`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+        $('#colorHsl').textContent=`hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+        status.textContent='';
+        status.className='status-line';
+      };
+      $('#colorRun').onclick=run;
+      input.addEventListener('input',debounce(run));
+      run();
+    }
 
-    function renderPxRem(){return `<div class="field-grid"><div class="field"><label for="pxRemBase">Base font size</label><input class="input code" id="pxRemBase" value="16"></div><div class="field"><label for="pxValue">px</label><input class="input code" id="pxValue" value="24"></div><div class="field"><label for="remValue">rem</label><input class="input code" id="remValue" value="1.5"></div><div class="field full"><div class="button-row"><button class="button primary" id="pxToRem" type="button">px → rem</button><button class="button" id="remToPx" type="button">rem → px</button></div><div class="status-line" id="pxRemStatus"></div></div></div>`;}
-    function initPxRem(){const base=$('#pxRemBase'),px=$('#pxValue'),rem=$('#remValue'),status=$('#pxRemStatus');let direction='px';const toRem=()=>{direction='px';const b=Number(base.value),p=Number(px.value);if(!b||!Number.isFinite(p))return status.textContent='Enter valid numbers.';rem.value=(p/b).toFixed(4).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1');status.textContent=`${px.value}px = ${rem.value}rem`;};const toPx=()=>{direction='rem';const b=Number(base.value),r=Number(rem.value);if(!b||!Number.isFinite(r))return status.textContent='Enter valid numbers.';px.value=(r*b).toFixed(4).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1');status.textContent=`${rem.value}rem = ${px.value}px`;};const live=debounce(()=>direction==='px'?toRem():toPx());$('#pxToRem').onclick=toRem;$('#remToPx').onclick=toPx;px.addEventListener('input',()=>{direction='px';live();});rem.addEventListener('input',()=>{direction='rem';live();});base.addEventListener('input',live);toRem();}
+    function renderPxRem(){return `<div class="field-grid"><div class="field"><label for="pxRemBase">${t('baseFontSize')}</label><input class="input code" id="pxRemBase" value="16"></div><div class="field"><label for="pxValue">px</label><input class="input code" id="pxValue" value="24"></div><div class="field"><label for="remValue">rem</label><input class="input code" id="remValue" value="1.5"></div><div class="field full"><div class="button-row"><button class="button primary" id="pxToRem" type="button">px → rem</button><button class="button" id="remToPx" type="button">rem → px</button></div><div class="status-line" id="pxRemStatus"></div></div></div>`;}
+    function initPxRem(){const base=$('#pxRemBase'),px=$('#pxValue'),rem=$('#remValue'),status=$('#pxRemStatus');let direction='px';const toRem=()=>{direction='px';const b=Number(base.value),p=Number(px.value);if(!b||!Number.isFinite(p))return status.textContent=t('invalidNumbers');rem.value=(p/b).toFixed(4).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1');status.textContent=`${px.value}px = ${rem.value}rem`;};const toPx=()=>{direction='rem';const b=Number(base.value),r=Number(rem.value);if(!b||!Number.isFinite(r))return status.textContent=t('invalidNumbers');px.value=(r*b).toFixed(4).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1');status.textContent=`${rem.value}rem = ${px.value}px`;};const live=debounce(()=>direction==='px'?toRem():toPx());$('#pxToRem').onclick=toRem;$('#remToPx').onclick=toPx;px.addEventListener('input',()=>{direction='px';live();});rem.addEventListener('input',()=>{direction='rem';live();});base.addEventListener('input',live);toRem();}
 
-    function renderCssTools(){return `<div class="field-grid"><div class="field"><label for="cssShadowX">Shadow X</label><input class="input code" id="cssShadowX" value="0"></div><div class="field"><label for="cssShadowY">Shadow Y</label><input class="input code" id="cssShadowY" value="10"></div><div class="field"><label for="cssShadowBlur">Blur</label><input class="input code" id="cssShadowBlur" value="24"></div><div class="field"><label for="cssRadius">Border radius</label><input class="input code" id="cssRadius" value="16"></div><div class="field"><label for="cssShadowColor">Color</label><input class="input code" id="cssShadowColor" value="rgba(0,0,0,0.18)"></div><div class="field full"><div class="button-row"><button class="button primary" id="cssToolsRun" type="button">Preview</button></div><div style="margin-top:12px;padding:24px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-muted)"><div id="cssToolsPreview" style="height:120px;border:1px solid var(--line);background:#fff"></div></div>${copyResultHeader('CSS')}<div class="output-box" id="cssToolsOutput"></div></div></div>`;}
+    function renderCssTools(){return `<div class="field-grid"><div class="field"><label for="cssShadowX">${t('shadowX')}</label><input class="input code" id="cssShadowX" value="0"></div><div class="field"><label for="cssShadowY">${t('shadowY')}</label><input class="input code" id="cssShadowY" value="10"></div><div class="field"><label for="cssShadowBlur">${t('blur')}</label><input class="input code" id="cssShadowBlur" value="24"></div><div class="field"><label for="cssRadius">${t('borderRadius')}</label><input class="input code" id="cssRadius" value="16"></div><div class="field"><label for="cssShadowColor">${t('color')}</label><input class="input code" id="cssShadowColor" value="rgba(0,0,0,0.18)"></div><div class="field full"><div class="button-row"><button class="button primary" id="cssToolsRun" type="button">${t('preview')}</button></div><div style="margin-top:12px;padding:24px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-muted)"><div id="cssToolsPreview" style="height:120px;border:1px solid var(--line);background:#fff"></div></div>${copyResultHeader('CSS')}<div class="output-box" id="cssToolsOutput"></div></div></div>`;}
     function initCssTools(){const run=()=>{const x=Number($('#cssShadowX').value)||0,y=Number($('#cssShadowY').value)||0,blur=Number($('#cssShadowBlur').value)||0,radius=Number($('#cssRadius').value)||0,color=$('#cssShadowColor').value||'rgba(0,0,0,0.18)';const css=`box-shadow: ${x}px ${y}px ${blur}px ${color};\nborder-radius: ${radius}px;`;const preview=$('#cssToolsPreview');preview.style.boxShadow=`${x}px ${y}px ${blur}px ${color}`;preview.style.borderRadius=`${radius}px`;$('#cssToolsOutput').textContent=css;};$('#cssToolsRun').onclick=run;run();setupCopyButton(()=>$('#cssToolsOutput').textContent);}
 
     const initMap={base64:initBase64,'url-codec':initUrlCodec,'html-entity':initEntity,unicode:initUnicode,hex:initHex,'data-uri':initDataUri,json:initJson,yaml:initYaml,csv:initCsv,'json-diff':initJsonDiff,jsonpath:initJsonPath,case:initCase,'sort-lines':initSortLines,deduplicate:initDeduplicate,text:initText,escape:initEscape,timestamp:initTimestamp,iso8601:initIso8601,'date-diff':initDateDiff,cron:initCron,jwt:initJwt,hash:initHash,hmac:initHmac,random:initRandom,regex:initRegex,uuid:initUuid,'url-parser':initUrlParser,'http-status':initHttpStatus,'number-base':initNumberBase,cidr:initCidr,color:initColor,'px-rem':initPxRem,'css-tools':initCssTools};
@@ -1406,7 +1585,7 @@
     function applyLanguage() {
       const state=captureWorkspaceState(); document.documentElement.lang=language; document.title=language==='ja'?(APP_CONFIG.nameJa||APP_CONFIG.name):APP_CONFIG.name;
       $$('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);}); $$('[data-i18n-title]').forEach(el=>{el.title=t(el.dataset.i18nTitle);}); $$('[data-i18n-aria-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAriaLabel));}); $$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);});
-      $('#languageButton').textContent=language==='ja'?'EN':'JA'; const languageTarget=language==='ja'?'英語に切り替え':'Switch to Japanese'; $('#languageButton').setAttribute('aria-label',languageTarget); $('#languageButton').title=languageTarget; $('#brandName').textContent=language==='ja'?(APP_CONFIG.nameJa||APP_CONFIG.name):APP_CONFIG.name;  const brandMetaEl=$('#brandMeta'); if(brandMetaEl) brandMetaEl.textContent = language==='ja' ? `${tools.length} tools · ローカル処理 · 単一HTML` : `${tools.length} tools · local only · single HTML`; if($('#toolPickerDialog').open) $('#toolPickerTitle').textContent=pickerMode==='transfer'?t('sendResultTitle'):t('searchTools');
+      $('#languageButton').textContent=language==='ja'?'EN':'JA'; const languageTarget=language==='ja'?'英語に切り替え':'Switch to Japanese'; $('#languageButton').setAttribute('aria-label',languageTarget); $('#languageButton').title=languageTarget; $('#brandName').textContent=language==='ja'?(APP_CONFIG.nameJa||APP_CONFIG.name):APP_CONFIG.name;  const brandMetaEl=$('#brandMeta'); if(brandMetaEl) brandMetaEl.textContent = t('brandMeta',{n:tools.length}); if($('#toolPickerDialog').open) $('#toolPickerTitle').textContent=pickerMode==='transfer'?t('sendResultTitle'):t('searchTools');
       renderCurrentTool(state); refreshToolBrowsers(); renderSmartSuggestions();
     }
 
